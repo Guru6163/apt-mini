@@ -3,6 +3,7 @@ import "server-only";
 import {
   decisionDraftSchema,
   decisionSubmitSchema,
+  changedDecisionFields,
   filledDecisionFields,
   type DecisionDraft,
 } from "@/lib/decision/schema";
@@ -172,9 +173,8 @@ export async function saveDecisionDraft(
     // Meaningful events only — skip quiet autosaves.
     if (options.source === "manual_save") {
       const previousFilled = filledDecisionFields(existing.draft);
-      const revised =
-        previousFilled.length > 0 &&
-        JSON.stringify(existing.draft) !== JSON.stringify(draft);
+      const changed = changedDecisionFields(existing.draft, draft);
+      const revised = previousFilled.length > 0 && changed.length > 0;
 
       await logActivityEvent(workspaceId, {
         eventType: revised ? "decision_updated" : "decision_created",
@@ -182,6 +182,7 @@ export async function saveDecisionDraft(
         payload: {
           source: options.source,
           filled_fields: filled,
+          changed_fields: changed,
           field_count: filled.length,
           confidence: draft.confidence,
           revised,

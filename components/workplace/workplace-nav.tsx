@@ -39,7 +39,7 @@ const NAV_ITEMS: {
   { id: "incidents", label: "Previous Incidents", icon: History },
   { id: "decision", label: "Decision", icon: PenLine },
   { id: "team", label: "Team", icon: Users },
-  { id: "activity", label: "Activity", icon: Activity },
+  { id: "activity", label: "Work Trace", icon: Activity },
 ];
 
 type WorkplaceNavProps = {

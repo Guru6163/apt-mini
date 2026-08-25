@@ -46,3 +46,25 @@ export function filledDecisionFields(draft: DecisionDraft): string[] {
     .filter(([, value]) => typeof value === "string" && value.trim().length > 0)
     .map(([key]) => key);
 }
+
+export function changedDecisionFields(
+  previous: DecisionDraft,
+  next: DecisionDraft,
+): string[] {
+  const keys: Array<keyof DecisionDraft> = [
+    "problemStatement",
+    "rootCause",
+    "proposedSolution",
+    "risks",
+    "validationPlan",
+    "confidence",
+  ];
+
+  return keys.filter((key) => {
+    const before = previous[key];
+    const after = next[key];
+    const normalize = (value: string | null) =>
+      typeof value === "string" ? value.trim() : value;
+    return normalize(before) !== normalize(after);
+  });
+}
