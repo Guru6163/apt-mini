@@ -121,10 +121,17 @@
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
   html {
-    @apply font-sans;
+    scroll-behavior: smooth;
+  }
+  body {
+    overflow-x: hidden;
+    font-family:
+      "Helvetica Neue ME",
+      "Helvetica Neue",
+      Helvetica,
+      Arial,
+      sans-serif;
+    @apply bg-background text-foreground;
   }
 }
