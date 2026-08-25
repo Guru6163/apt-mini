@@ -6,6 +6,7 @@ import {
   listActivityEvents,
   logActivityEvent,
 } from "@/lib/activity/log";
+import { generateAlexReply } from "@/lib/chat/alex";
 import { generateCoworkerReply } from "@/lib/chat/generate";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { NORTHSTAR_SCENARIO_SLUG } from "@/lib/workspaces/start";
@@ -80,14 +81,26 @@ export async function POST(
       }));
 
     const events = await listActivityEvents(workspaceId);
-    const reply = await generateCoworkerReply({
-      persona: agent.slug === "sarah" ? "sarah" : "alex",
-      scenarioId: NORTHSTAR_SCENARIO_SLUG,
-      message: parsed.message,
-      history: chatHistory.slice(-8),
-      activityEvents: events,
-      systemPromptOverride: agent.system_prompt,
-    });
+
+    let reply: string;
+    if (agent.slug === "alex") {
+      const alexReply = await generateAlexReply({
+        scenarioId: workspace.scenario_id,
+        message: parsed.message,
+        history: chatHistory.slice(-8),
+        activityEvents: events,
+      });
+      reply = alexReply.reply;
+    } else {
+      reply = await generateCoworkerReply({
+        persona: "sarah",
+        scenarioId: NORTHSTAR_SCENARIO_SLUG,
+        message: parsed.message,
+        history: chatHistory.slice(-8),
+        activityEvents: events,
+        systemPromptOverride: agent.system_prompt,
+      });
+    }
 
     const { data: agentMessage, error: agentMessageError } = await supabase
       .from("messages")

@@ -17,6 +17,11 @@ type PeoplePanelProps = {
   onActivity: () => void;
 };
 
+type ChatMessage = Pick<
+  Tables<"messages">,
+  "id" | "content" | "sender" | "created_at"
+>;
+
 export function PeoplePanel({
   workspaceId,
   agents,
@@ -29,18 +34,23 @@ export function PeoplePanel({
 
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
-  const [messages, setMessages] = useState<Tables<"messages">[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [suggestedLooks, setSuggestedLooks] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!activeAgent) return;
 
     let cancelled = false;
+    setSuggestedLooks([]);
 
     async function loadMessages() {
-      const response = await fetch(
-        `/api/workspaces/${workspaceId}/chat?agentId=${activeAgent!.id}`,
-      );
+      const endpoint =
+        activeAgent!.slug === "alex"
+          ? `/api/workspaces/${workspaceId}/alex`
+          : `/api/workspaces/${workspaceId}/chat?agentId=${activeAgent!.id}`;
+
+      const response = await fetch(endpoint);
       const data = await response.json();
 
       if (!cancelled && response.ok) {
@@ -53,7 +63,7 @@ export function PeoplePanel({
     return () => {
       cancelled = true;
     };
-  }, [workspaceId, activeAgent?.id]);
+  }, [workspaceId, activeAgent?.id, activeAgent?.slug]);
 
   async function sendMessage() {
     if (!activeAgent || !message.trim() || loading) return;
@@ -64,14 +74,21 @@ export function PeoplePanel({
     setError(null);
 
     try {
-      const response = await fetch(`/api/workspaces/${workspaceId}/chat`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          agentId: activeAgent.id,
-          message: nextMessage,
-        }),
-      });
+      const isAlex = activeAgent.slug === "alex";
+      const response = await fetch(
+        isAlex
+          ? `/api/workspaces/${workspaceId}/alex`
+          : `/api/workspaces/${workspaceId}/chat`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(
+            isAlex
+              ? { message: nextMessage }
+              : { agentId: activeAgent.id, message: nextMessage },
+          ),
+        },
+      );
 
       const data = await response.json();
 
@@ -84,6 +101,11 @@ export function PeoplePanel({
         data.candidateMessage,
         data.agentMessage,
       ]);
+      setSuggestedLooks(
+        isAlex && Array.isArray(data.suggestedLooks)
+          ? data.suggestedLooks
+          : [],
+      );
       onActivity();
     } catch (sendError) {
       setError(
@@ -137,15 +159,22 @@ export function PeoplePanel({
         <p className="text-sm font-medium">
           {activeAgent ? `Chat · ${activeAgent.display_name}` : "Chat"}
         </p>
+        {activeAgent?.slug === "alex" && (
+          <p className="mt-1 text-xs text-muted-foreground">
+            Backend Engineer · helpful, concise, won&apos;t spoiler the answer
+          </p>
+        )}
       </div>
 
       <ScrollArea className="flex-1">
         <div className="space-y-3 p-4">
           {messages.length === 0 && (
             <p className="text-sm leading-6 text-muted-foreground">
-              {activeAgent
-                ? `Start a conversation with ${activeAgent.display_name}. Ask about recent changes, ownership, or where to look — not for the answer.`
-                : "No teammates available."}
+              {activeAgent?.slug === "alex"
+                ? "Ask Alex about the codebase, logs, or where he'd look next. He won't hand you the solution."
+                : activeAgent
+                  ? `Start a conversation with ${activeAgent.display_name}.`
+                  : "No teammates available."}
             </p>
           )}
 
@@ -161,6 +190,24 @@ export function PeoplePanel({
               {entry.content}
             </div>
           ))}
+
+          {suggestedLooks.length > 0 && activeAgent?.slug === "alex" && (
+            <div className="rounded-xl border border-dashed px-3 py-2">
+              <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+                Alex might look at
+              </p>
+              <ul className="mt-1 space-y-1">
+                {suggestedLooks.map((look) => (
+                  <li
+                    key={look}
+                    className="font-mono text-[11px] text-muted-foreground"
+                  >
+                    {look}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       </ScrollArea>
 

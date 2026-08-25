@@ -24,7 +24,7 @@ function getPersonaPrompt(persona: ChatPersona, scenarioId: string) {
 
 function getFallbackReply(persona: ChatPersona) {
   if (persona === "alex") {
-    return `Good question. I'd start with payment-webhook.log and the v2.14 deploy notes — that's where we'd see the optimistic paid status behavior. Happy to talk through the billing-webhooks service once you've looked at those.`;
+    return `I noticed messy webhook traffic in today's logs, but I haven't confirmed the root cause. I'd check how the webhook handler applies status updates — especially receive time vs provider created time.`;
   }
 
   return `Before we talk fix, walk me through what you've verified so far and which customer reports match the logs. I want evidence, not guesses.`;
