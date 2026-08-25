@@ -499,7 +499,7 @@ export function DecisionWorkspace({
                 disabled={submitting}
                 onClick={() => void handleSubmit()}
               >
-                {submitting ? "Submitting…" : "Confirm submit"}
+                {submitting ? "Evaluating…" : "Confirm submit"}
               </Button>
             </div>
           </div>

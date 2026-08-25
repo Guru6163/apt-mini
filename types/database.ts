@@ -540,6 +540,7 @@ export type Database = {
           recommended_hire_signal: HireSignal;
           strengths: string[];
           gaps: string[];
+          report: Json;
           created_at: string;
         };
         Insert: {
@@ -555,6 +556,7 @@ export type Database = {
           recommended_hire_signal: HireSignal;
           strengths?: string[];
           gaps?: string[];
+          report?: Json;
           created_at?: string;
         };
         Update: {
@@ -570,6 +572,7 @@ export type Database = {
           recommended_hire_signal?: HireSignal;
           strengths?: string[];
           gaps?: string[];
+          report?: Json;
           created_at?: string;
         };
         Relationships: [

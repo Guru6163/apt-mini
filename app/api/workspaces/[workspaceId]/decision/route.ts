@@ -7,6 +7,7 @@ import {
   saveDecisionDraft,
   submitDecision,
 } from "@/lib/decision/save";
+import { evaluateWorkspace } from "@/lib/evaluation/evaluate";
 
 const saveBodySchema = z.object({
   draft: decisionDraftSchema,
@@ -69,7 +70,28 @@ export async function POST(
     const { workspaceId } = await context.params;
     const body = submitBodySchema.parse(await request.json());
     const decision = await submitDecision(workspaceId, body.draft);
-    return NextResponse.json({ decision });
+
+    let evaluation = null;
+    let evaluationError: string | null = null;
+
+    try {
+      const persisted = await evaluateWorkspace(workspaceId);
+      evaluation = {
+        id: persisted.evaluation.id,
+        model: persisted.evaluation.model,
+        hireSignal: persisted.report.recommendedHireSignal,
+        evidenceCount: persisted.evidenceCount,
+      };
+    } catch (error) {
+      evaluationError =
+        error instanceof Error ? error.message : "Evaluation failed.";
+    }
+
+    return NextResponse.json({
+      decision,
+      evaluation,
+      evaluationError,
+    });
   } catch (error) {
     const message = errorMessage(error, "Failed to submit decision.");
     const status = message === "Unauthorized" ? 401 : 400;

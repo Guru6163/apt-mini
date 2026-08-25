@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { AptCapabilityReport } from "@/components/report/apt-capability-report";
 import { CapabilityReport } from "@/components/report/capability-report";
 import { Button } from "@/components/ui/button";
 import { getDecision } from "@/lib/decision/save";
+import { getWorkspaceEvaluation } from "@/lib/evaluation/evaluate";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { getSession } from "@/lib/sessions/create";
 import { getWorkspace } from "@/lib/workspaces/start";
@@ -17,34 +19,48 @@ export default async function ReportPage({
   const workspace = await getWorkspace(sessionId);
 
   if (workspace) {
+    const evaluation = await getWorkspaceEvaluation(sessionId);
+
+    if (evaluation) {
+      return (
+        <main>
+          <AptCapabilityReport
+            report={evaluation.report}
+            workspaceId={sessionId}
+            model={evaluation.evaluation.model}
+            evidenceCount={evaluation.evidence.length}
+          />
+        </main>
+      );
+    }
+
     const decision = await getDecision(sessionId);
 
     if (
       workspace.status === "submitted" ||
-      workspace.status === "evaluated" ||
       decision?.status === "submitted"
     ) {
       return (
         <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center px-6 py-16">
           <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
-            {workspace.status === "evaluated"
-              ? "Evaluation ready"
-              : "Awaiting evaluation"}
+            Evaluating
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">
-            {workspace.status === "evaluated"
-              ? "Your capability report is ready."
-              : "Investigation received."}
+            Investigation received.
           </h1>
           <p className="mt-4 text-sm leading-7 text-muted-foreground">
-            Apt evaluates both your final decision write-up and the work trace
-            from your investigation.{" "}
-            {workspace.status === "evaluated"
-              ? "Open the report when the evaluator has finished."
-              : "You can return to the workplace to review what you inspected."}
+            Apt is evaluating your final write-up together with the work trace.
+            Refresh this page in a moment.
           </p>
-          <div className="mt-8">
+          <div className="mt-8 flex flex-wrap gap-3">
             <Button
+              nativeButton={false}
+              render={<Link href={`/work/${sessionId}/report`} />}
+            >
+              Refresh
+            </Button>
+            <Button
+              variant="outline"
               nativeButton={false}
               render={<Link href={`/work/${sessionId}`} />}
             >
