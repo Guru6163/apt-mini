@@ -31,8 +31,13 @@ export type ActivityEventType =
   | "message_sent"
   | "ai_message_received"
   | "decision_created"
+  | "decision_updated"
   | "submission_started"
   | "submission_created";
+
+export type SubmissionStatus = "draft" | "submitted";
+
+export type DecisionConfidence = "low" | "medium" | "high";
 
 export type QualityRating = "low" | "medium" | "high";
 
@@ -405,6 +410,11 @@ export type Database = {
           claimed_evidence: string[];
           recommended_actions: string[];
           risk_assessment: string | null;
+          problem_statement: string;
+          proposed_solution: string;
+          validation_plan: string;
+          confidence: DecisionConfidence | null;
+          status: SubmissionStatus;
           created_at: string;
           updated_at: string;
         };
@@ -412,11 +422,16 @@ export type Database = {
           id?: string;
           workspace_id: string;
           task_id: string;
-          summary: string;
-          root_cause: string;
+          summary?: string;
+          root_cause?: string;
           claimed_evidence?: string[];
           recommended_actions?: string[];
           risk_assessment?: string | null;
+          problem_statement?: string;
+          proposed_solution?: string;
+          validation_plan?: string;
+          confidence?: DecisionConfidence | null;
+          status?: SubmissionStatus;
           created_at?: string;
           updated_at?: string;
         };
@@ -429,6 +444,11 @@ export type Database = {
           claimed_evidence?: string[];
           recommended_actions?: string[];
           risk_assessment?: string | null;
+          problem_statement?: string;
+          proposed_solution?: string;
+          validation_plan?: string;
+          confidence?: DecisionConfidence | null;
+          status?: SubmissionStatus;
           created_at?: string;
           updated_at?: string;
         };

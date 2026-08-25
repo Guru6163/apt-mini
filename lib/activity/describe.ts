@@ -37,8 +37,22 @@ export function describeActivityEvent(event: ActivityEventRow): string {
       return "Received teammate reply";
     case "note_added":
       return "Added a working note";
+    case "decision_created": {
+      const count =
+        typeof payload.field_count === "number" ? payload.field_count : null;
+      return count
+        ? `Captured decision draft · ${count} section${count === 1 ? "" : "s"}`
+        : "Captured decision draft";
+    }
+    case "decision_updated": {
+      const count =
+        typeof payload.field_count === "number" ? payload.field_count : null;
+      return count
+        ? `Revised decision draft · ${count} section${count === 1 ? "" : "s"}`
+        : "Revised decision draft";
+    }
     case "submission_started":
-      return "Started submission";
+      return "Opened decision workspace";
     case "submission_created":
       return "Submitted investigation";
     default:

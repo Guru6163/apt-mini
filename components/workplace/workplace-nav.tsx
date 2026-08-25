@@ -6,6 +6,7 @@ import {
   FolderOpen,
   History,
   MessagesSquare,
+  PenLine,
   ScrollText,
   Ticket,
   Users,
@@ -21,6 +22,7 @@ export type WorkplaceSection =
   | "reports"
   | "slack"
   | "incidents"
+  | "decision"
   | "team"
   | "activity";
 
@@ -35,6 +37,7 @@ const NAV_ITEMS: {
   { id: "reports", label: "Customer Reports", icon: Ticket },
   { id: "slack", label: "Slack", icon: MessagesSquare },
   { id: "incidents", label: "Previous Incidents", icon: History },
+  { id: "decision", label: "Decision", icon: PenLine },
   { id: "team", label: "Team", icon: Users },
   { id: "activity", label: "Activity", icon: Activity },
 ];

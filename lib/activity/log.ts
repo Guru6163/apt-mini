@@ -20,6 +20,7 @@ export const activityEventTypeSchema = z.enum([
   "message_sent",
   "ai_message_received",
   "decision_created",
+  "decision_updated",
   "submission_started",
   "submission_created",
 ]);

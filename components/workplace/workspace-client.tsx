@@ -6,6 +6,7 @@ import { useMemo, useState, useTransition } from "react";
 import { ActivityPanel } from "@/components/workplace/activity-panel";
 import { ArtifactList } from "@/components/workplace/artifact-list";
 import { ArtifactViewer } from "@/components/workplace/artifact-viewer";
+import { DecisionWorkspace } from "@/components/workplace/decision-workspace";
 import { PeoplePanel } from "@/components/workplace/people-panel";
 import {
   WorkplaceNav,
@@ -185,6 +186,12 @@ export function WorkspaceClient({
             {scenario.timeLimitMinutes} min investigation
           </p>
           <Button
+            variant="outline"
+            onClick={() => setSection("decision")}
+          >
+            Decision
+          </Button>
+          <Button
             nativeButton={false}
             render={<Link href={`/work/${workspaceId}/submit`} />}
           >
@@ -259,6 +266,13 @@ export function WorkspaceClient({
           {section === "reports" && renderBrowseSection("reports")}
           {section === "slack" && renderBrowseSection("slack")}
           {section === "incidents" && renderBrowseSection("incidents")}
+
+          {section === "decision" && (
+            <DecisionWorkspace
+              workspaceId={workspaceId}
+              onActivity={bumpActivity}
+            />
+          )}
 
           {section === "team" && (
             <ScrollArea className="min-h-0 flex-1">
