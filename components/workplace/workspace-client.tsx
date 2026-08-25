@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useTransition } from "react";
 
 import { ActivityPanel } from "@/components/workplace/activity-panel";
 import { ArtifactList } from "@/components/workplace/artifact-list";
@@ -14,6 +14,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { logActivity } from "@/lib/activity/client";
+import {
+  eventTypeForArtifact,
+  getArtifactDisplayType,
+  getInvestigationCategory,
+  groupArtifacts,
+  type InvestigationCategory,
+} from "@/lib/artifacts/classify";
 import type {
   WorkplaceAgent,
   WorkplaceArtifact,
@@ -27,11 +34,44 @@ type WorkspaceClientProps = {
   artifacts: WorkplaceArtifact[];
 };
 
-function eventTypeForArtifact(artifact: WorkplaceArtifact) {
-  if (artifact.kind === "log") return "log_viewed" as const;
-  if (artifact.kind === "report") return "customer_report_viewed" as const;
-  return "file_opened" as const;
-}
+const CATEGORY_TO_SECTION: Record<InvestigationCategory, WorkplaceSection> = {
+  source: "source",
+  logs: "logs",
+  reports: "reports",
+  slack: "slack",
+  incidents: "incidents",
+};
+
+const SECTION_COPY: Record<
+  InvestigationCategory,
+  { title: string; empty: string; placeholder: string }
+> = {
+  source: {
+    title: "Source",
+    empty: "No source files available.",
+    placeholder: "Open a payments source file or README to inspect it.",
+  },
+  logs: {
+    title: "Logs",
+    empty: "No logs available.",
+    placeholder: "Inspect production payment and invoice logs.",
+  },
+  reports: {
+    title: "Customer Reports",
+    empty: "No customer reports available.",
+    placeholder: "Review escalated customer reports.",
+  },
+  slack: {
+    title: "Slack",
+    empty: "No Slack threads available.",
+    placeholder: "Read internal Slack discussion about the incident.",
+  },
+  incidents: {
+    title: "Previous Incidents",
+    empty: "No prior incident notes available.",
+    placeholder: "Review previous incident write-ups for context.",
+  },
+};
 
 export function WorkspaceClient({
   workspaceId,
@@ -47,54 +87,47 @@ export function WorkspaceClient({
     agents[0]?.id ?? null,
   );
   const [activityKey, setActivityKey] = useState(0);
+  const [, startTransition] = useTransition();
 
-  const files = useMemo(
-    () => artifacts.filter((artifact) => artifact.kind !== "log" && artifact.kind !== "report"),
-    [artifacts],
-  );
-  const logs = useMemo(
-    () => artifacts.filter((artifact) => artifact.kind === "log"),
-    [artifacts],
-  );
-  const reports = useMemo(
-    () => artifacts.filter((artifact) => artifact.kind === "report"),
-    [artifacts],
-  );
+  const groups = useMemo(() => groupArtifacts(artifacts), [artifacts]);
 
   const selectedArtifact =
     artifacts.find((artifact) => artifact.id === selectedArtifactId) ?? null;
 
-  async function openArtifact(artifact: WorkplaceArtifact) {
-    setSelectedArtifactId(artifact.id);
+  function bumpActivity() {
+    setActivityKey((value) => value + 1);
+  }
 
-    if (artifact.kind === "log") {
-      setSection("logs");
-    } else if (artifact.kind === "report") {
-      setSection("reports");
-    } else {
-      setSection("files");
+  function openArtifact(artifact: WorkplaceArtifact) {
+    const category = getInvestigationCategory(artifact);
+    const nextSection = CATEGORY_TO_SECTION[category];
+
+    // Optimistic UI — show content immediately.
+    startTransition(() => {
+      setSelectedArtifactId(artifact.id);
+      setSection(nextSection);
+    });
+
+    // Skip duplicate open of the same artifact in a row.
+    if (artifact.id === selectedArtifactId) {
+      return;
     }
 
-    await logActivity(workspaceId, {
+    const displayType = getArtifactDisplayType(artifact);
+
+    void logActivity(workspaceId, {
       eventType: eventTypeForArtifact(artifact),
       artifactId: artifact.id,
       payload: {
+        type: eventTypeForArtifact(artifact),
+        artifact_id: artifact.id,
+        artifact_type: displayType,
         name: artifact.name,
         path: artifact.path,
         kind: artifact.kind,
-        customer:
-          artifact.kind === "report" &&
-          artifact.metadata &&
-          typeof artifact.metadata === "object" &&
-          !Array.isArray(artifact.metadata) &&
-          typeof (artifact.metadata as Record<string, unknown>).customer ===
-            "string"
-            ? (artifact.metadata as Record<string, unknown>).customer
-            : undefined,
+        category,
       },
-    });
-
-    setActivityKey((value) => value + 1);
+    }).then(bumpActivity);
   }
 
   function handleSectionChange(next: WorkplaceSection) {
@@ -102,6 +135,38 @@ export function WorkspaceClient({
     if (next === "team" && !activeAgentId && agents[0]) {
       setActiveAgentId(agents[0].id);
     }
+  }
+
+  function renderBrowseSection(category: InvestigationCategory) {
+    const copy = SECTION_COPY[category];
+    const list = groups[category];
+    const visibleArtifact =
+      selectedArtifact && getInvestigationCategory(selectedArtifact) === category
+        ? selectedArtifact
+        : null;
+
+    return (
+      <div className="grid min-h-0 flex-1 md:grid-cols-[280px_minmax(0,1fr)]">
+        <div className="min-h-0 border-r bg-[#f7f8fa]">
+          <div className="border-b px-4 py-3">
+            <p className="text-sm font-medium">{copy.title}</p>
+            <p className="text-xs text-muted-foreground">
+              {list.length} item{list.length === 1 ? "" : "s"}
+            </p>
+          </div>
+          <ArtifactList
+            artifacts={list}
+            selectedId={selectedArtifactId}
+            emptyLabel={copy.empty}
+            onSelect={openArtifact}
+          />
+        </div>
+        <ArtifactViewer
+          artifact={visibleArtifact}
+          placeholder={copy.placeholder}
+        />
+      </div>
+    );
   }
 
   return (
@@ -137,7 +202,7 @@ export function WorkspaceClient({
                   <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                     Assigned task
                   </p>
-                  <h2 className="mt-2 text-2xl font-semibold">
+                  <h2 className="mt-2 text-2xl font-semibold tracking-tight">
                     {scenario.title}
                   </h2>
                 </div>
@@ -150,32 +215,34 @@ export function WorkspaceClient({
                 </div>
 
                 <div className="space-y-2">
-                  <p className="text-sm font-medium">Guidance</p>
+                  <p className="text-sm font-medium">How to investigate</p>
                   <p className="text-sm leading-7 text-muted-foreground">
-                    You have {scenario.timeLimitMinutes} minutes. How you
-                    investigate is up to you. Use Files, Logs, Customer Reports,
-                    and your teammates on the right.
+                    You have {scenario.timeLimitMinutes} minutes. Inspect source,
+                    logs, customer reports, Slack, and prior incidents. Message
+                    teammates on the right when you need context.
                   </p>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-3">
-                  {[
-                    { label: "Files", count: files.length, section: "files" as const },
-                    { label: "Logs", count: logs.length, section: "logs" as const },
-                    {
-                      label: "Reports",
-                      count: reports.length,
-                      section: "reports" as const,
-                    },
-                  ].map((item) => (
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  {(
+                    [
+                      ["source", "Source"],
+                      ["logs", "Logs"],
+                      ["reports", "Reports"],
+                      ["slack", "Slack"],
+                      ["incidents", "Incidents"],
+                    ] as const
+                  ).map(([key, label]) => (
                     <button
-                      key={item.label}
+                      key={key}
                       type="button"
-                      onClick={() => setSection(item.section)}
+                      onClick={() => setSection(key)}
                       className="rounded-xl border px-4 py-3 text-left transition-colors hover:bg-muted/40"
                     >
-                      <p className="text-xs text-muted-foreground">{item.label}</p>
-                      <p className="mt-1 text-lg font-semibold">{item.count}</p>
+                      <p className="text-xs text-muted-foreground">{label}</p>
+                      <p className="mt-1 text-lg font-semibold">
+                        {groups[key].length}
+                      </p>
                     </button>
                   ))}
                 </div>
@@ -183,74 +250,11 @@ export function WorkspaceClient({
             </ScrollArea>
           )}
 
-          {section === "files" && (
-            <div className="grid min-h-0 flex-1 md:grid-cols-[260px_minmax(0,1fr)]">
-              <div className="border-r">
-                <div className="border-b px-4 py-3">
-                  <p className="text-sm font-medium">Files</p>
-                </div>
-                <ArtifactList
-                  artifacts={files}
-                  selectedId={selectedArtifactId}
-                  emptyLabel="No files available."
-                  onSelect={(artifact) => void openArtifact(artifact)}
-                />
-              </div>
-              <ArtifactViewer
-                artifact={
-                  selectedArtifact?.kind !== "log" &&
-                  selectedArtifact?.kind !== "report"
-                    ? selectedArtifact
-                    : null
-                }
-                placeholder="Open a file from the Payments codebase or docs."
-              />
-            </div>
-          )}
-
-          {section === "logs" && (
-            <div className="grid min-h-0 flex-1 md:grid-cols-[260px_minmax(0,1fr)]">
-              <div className="border-r">
-                <div className="border-b px-4 py-3">
-                  <p className="text-sm font-medium">Logs</p>
-                </div>
-                <ArtifactList
-                  artifacts={logs}
-                  selectedId={selectedArtifactId}
-                  emptyLabel="No logs available."
-                  onSelect={(artifact) => void openArtifact(artifact)}
-                />
-              </div>
-              <ArtifactViewer
-                artifact={
-                  selectedArtifact?.kind === "log" ? selectedArtifact : null
-                }
-                placeholder="Inspect production logs related to payments."
-              />
-            </div>
-          )}
-
-          {section === "reports" && (
-            <div className="grid min-h-0 flex-1 md:grid-cols-[260px_minmax(0,1fr)]">
-              <div className="border-r">
-                <div className="border-b px-4 py-3">
-                  <p className="text-sm font-medium">Customer Reports</p>
-                </div>
-                <ArtifactList
-                  artifacts={reports}
-                  selectedId={selectedArtifactId}
-                  emptyLabel="No customer reports available."
-                  onSelect={(artifact) => void openArtifact(artifact)}
-                />
-              </div>
-              <ArtifactViewer
-                artifact={
-                  selectedArtifact?.kind === "report" ? selectedArtifact : null
-                }
-                placeholder="Review escalated customer reports."
-              />
-            </div>
-          )}
+          {section === "source" && renderBrowseSection("source")}
+          {section === "logs" && renderBrowseSection("logs")}
+          {section === "reports" && renderBrowseSection("reports")}
+          {section === "slack" && renderBrowseSection("slack")}
+          {section === "incidents" && renderBrowseSection("incidents")}
 
           {section === "team" && (
             <ScrollArea className="h-full">
@@ -258,8 +262,7 @@ export function WorkspaceClient({
                 <div>
                   <h2 className="text-lg font-semibold">Team</h2>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    People available in this workplace. Message them from the
-                    right panel.
+                    Message teammates from the right panel.
                   </p>
                 </div>
                 <div className="space-y-3">
@@ -299,7 +302,7 @@ export function WorkspaceClient({
           agents={agents}
           activeAgentId={activeAgentId}
           onSelectAgent={setActiveAgentId}
-          onActivity={() => setActivityKey((value) => value + 1)}
+          onActivity={bumpActivity}
         />
       </div>
     </div>

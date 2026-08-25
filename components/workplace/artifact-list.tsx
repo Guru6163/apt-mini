@@ -2,6 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { getArtifactDisplayType } from "@/lib/artifacts/classify";
 import { cn } from "@/lib/utils";
 import type { WorkplaceArtifact } from "@/lib/scenarios/northstar/types";
 
@@ -28,35 +29,35 @@ export function ArtifactList({
 
   return (
     <ScrollArea className="h-full">
-      <div className="space-y-1 p-3">
-        {artifacts.map((artifact) => (
-          <button
-            key={artifact.id}
-            type="button"
-            onClick={() => onSelect(artifact)}
-            className={cn(
-              "flex w-full flex-col gap-1 rounded-lg border px-3 py-3 text-left transition-colors",
-              selectedId === artifact.id
-                ? "border-foreground/20 bg-muted/40"
-                : "border-transparent hover:bg-muted/30",
-            )}
-          >
-            <div className="flex items-center gap-2">
-              <p className="truncate text-sm font-medium">{artifact.name}</p>
-              <Badge variant="outline" className="shrink-0 text-[10px]">
-                {artifact.kind}
-              </Badge>
-            </div>
-            <p className="truncate font-mono text-[11px] text-muted-foreground">
-              {artifact.path}
-            </p>
-            {artifact.description && (
-              <p className="line-clamp-2 text-xs leading-5 text-muted-foreground">
-                {artifact.description}
+      <div className="space-y-0.5 p-2">
+        {artifacts.map((artifact) => {
+          const displayType = getArtifactDisplayType(artifact);
+          const selected = selectedId === artifact.id;
+
+          return (
+            <button
+              key={artifact.id}
+              type="button"
+              onClick={() => onSelect(artifact)}
+              className={cn(
+                "flex w-full flex-col gap-1 rounded-lg px-3 py-2.5 text-left transition-colors",
+                selected
+                  ? "bg-white shadow-sm ring-1 ring-black/5"
+                  : "hover:bg-white/80",
+              )}
+            >
+              <div className="flex items-center gap-2">
+                <p className="truncate text-sm font-medium">{artifact.name}</p>
+                <Badge variant="outline" className="shrink-0 text-[10px]">
+                  {displayType}
+                </Badge>
+              </div>
+              <p className="truncate font-mono text-[11px] text-muted-foreground">
+                {artifact.path}
               </p>
-            )}
-          </button>
-        ))}
+            </button>
+          );
+        })}
       </div>
     </ScrollArea>
   );

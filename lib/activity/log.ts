@@ -70,6 +70,45 @@ export async function logActivityEvent(
   const parsed = logActivityInputSchema.parse(input);
   const { supabase, user, workspace } = await assertWorkspaceOwner(workspaceId);
 
+  let enrichedPayload: Record<string, unknown> = {
+    ...(parsed.payload ?? {}),
+  };
+
+  if (parsed.artifactId) {
+    const { data: artifact } = await supabase
+      .from("artifacts")
+      .select("id, name, path, kind, description, metadata")
+      .eq("id", parsed.artifactId)
+      .maybeSingle();
+
+    if (artifact) {
+      const metadata =
+        artifact.metadata &&
+        typeof artifact.metadata === "object" &&
+        !Array.isArray(artifact.metadata)
+          ? (artifact.metadata as Record<string, unknown>)
+          : {};
+
+      enrichedPayload = {
+        ...enrichedPayload,
+        artifact_id: artifact.id,
+        artifact_type: artifact.kind,
+        name: artifact.name,
+        path: artifact.path,
+        description: artifact.description,
+        customer: metadata.customer,
+        invoice_id: metadata.invoiceId,
+        severity: metadata.severity,
+      };
+    }
+  }
+
+  enrichedPayload = {
+    ...enrichedPayload,
+    type: parsed.eventType,
+    opened_at: new Date().toISOString(),
+  };
+
   const { data, error } = await supabase
     .from("activity_events")
     .insert({
@@ -81,7 +120,7 @@ export async function logActivityEvent(
       agent_id: parsed.agentId ?? null,
       message_id: parsed.messageId ?? null,
       submission_id: parsed.submissionId ?? null,
-      payload: (parsed.payload ?? {}) as Json,
+      payload: enrichedPayload as Json,
     })
     .select("*")
     .single();

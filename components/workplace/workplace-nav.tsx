@@ -2,21 +2,25 @@
 
 import {
   Activity,
-  FileText,
+  ClipboardList,
   FolderOpen,
+  History,
+  MessagesSquare,
   ScrollText,
   Ticket,
   Users,
-  ClipboardList,
+  FileText,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
 export type WorkplaceSection =
   | "task"
-  | "files"
+  | "source"
   | "logs"
   | "reports"
+  | "slack"
+  | "incidents"
   | "team"
   | "activity";
 
@@ -26,9 +30,11 @@ const NAV_ITEMS: {
   icon: typeof FolderOpen;
 }[] = [
   { id: "task", label: "Task", icon: ClipboardList },
-  { id: "files", label: "Files", icon: FolderOpen },
+  { id: "source", label: "Source", icon: FolderOpen },
   { id: "logs", label: "Logs", icon: ScrollText },
   { id: "reports", label: "Customer Reports", icon: Ticket },
+  { id: "slack", label: "Slack", icon: MessagesSquare },
+  { id: "incidents", label: "Previous Incidents", icon: History },
   { id: "team", label: "Team", icon: Users },
   { id: "activity", label: "Activity", icon: Activity },
 ];
@@ -48,7 +54,7 @@ export function WorkplaceNav({ active, onChange }: WorkplaceNavProps) {
         <p className="mt-1 text-sm font-medium">Internal Tools</p>
       </div>
 
-      <div className="flex flex-1 flex-col gap-1 p-2">
+      <div className="flex flex-1 flex-col gap-1 overflow-y-auto p-2">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = active === item.id;
@@ -66,7 +72,7 @@ export function WorkplaceNav({ active, onChange }: WorkplaceNavProps) {
               )}
             >
               <Icon className="size-4 shrink-0" />
-              {item.label}
+              <span className="leading-snug">{item.label}</span>
             </button>
           );
         })}

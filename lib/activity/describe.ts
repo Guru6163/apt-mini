@@ -9,12 +9,22 @@ export function describeActivityEvent(event: ActivityEventRow): string {
     (typeof payload.path === "string" && payload.path) ||
     (typeof payload.customer === "string" && payload.customer) ||
     null;
+  const artifactType =
+    typeof payload.artifact_type === "string" ? payload.artifact_type : null;
 
   switch (event.event_type) {
     case "task_started":
       return "Started investigation task";
     case "file_opened":
-      return name ? `Opened file ${name}` : "Opened a file";
+      if (artifactType === "slack") {
+        return name ? `Opened Slack thread ${name}` : "Opened Slack thread";
+      }
+      if (artifactType === "incident") {
+        return name ? `Opened incident note ${name}` : "Opened incident note";
+      }
+      return name
+        ? `Opened ${artifactType ?? "file"} ${name}`
+        : "Opened a file";
     case "log_viewed":
       return name ? `Viewed log ${name}` : "Viewed a log";
     case "customer_report_viewed":
