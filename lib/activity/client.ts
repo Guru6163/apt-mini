@@ -1,9 +1,10 @@
 "use client";
 
-import type { ActivityEventType } from "@/types/database";
+import { clientActivityEventTypeSchema } from "@/lib/activity/client-types";
+import type { z } from "zod";
 
 export type ClientActivityInput = {
-  eventType: ActivityEventType;
+  eventType: z.infer<typeof clientActivityEventTypeSchema>;
   artifactId?: string | null;
   agentId?: string | null;
   messageId?: string | null;

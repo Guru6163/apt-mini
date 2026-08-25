@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Scroll Tied Video Section",
-  description: "Work is the application. A simulated workplace assessment.",
+  title: "Apt Mini",
+  description:
+    "Work is the application. A simulated workplace assessment where the work itself is evidence.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -15,7 +16,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );
 }

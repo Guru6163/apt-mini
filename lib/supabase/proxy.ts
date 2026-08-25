@@ -45,9 +45,14 @@ export async function updateSession(request: NextRequest) {
   const isProtectedRoute =
     pathname.startsWith("/workplace") ||
     pathname.startsWith("/work") ||
-    pathname.startsWith("/start");
+    pathname.startsWith("/start") ||
+    pathname.startsWith("/api/workspaces");
 
   if (!user && isProtectedRoute) {
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/login";
     redirectUrl.searchParams.set("next", pathname);

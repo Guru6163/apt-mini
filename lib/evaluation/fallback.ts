@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { EvaluationContext } from "@/lib/evaluation/context";
+import { deriveWorkDemonstratedFromContext } from "@/lib/evaluation/observations";
 import {
   aptEvaluationReportSchema,
   type AptEvaluationReport,
@@ -238,6 +239,7 @@ export function buildFallbackEvaluation(
           : null,
       ),
     },
+    workDemonstrated: deriveWorkDemonstratedFromContext(context),
     strengths: [
       ...(reviewedLogs ? ["Inspected production logs"] : []),
       ...(openedWebhook ? ["Opened webhook-related code"] : []),

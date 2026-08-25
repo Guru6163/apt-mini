@@ -1,15 +1,14 @@
 import { NextResponse } from "next/server";
 
-import {
-  evaluateWorkspace,
-  getWorkspaceEvaluation,
-} from "@/lib/evaluation/evaluate";
 import { assertWorkspaceOwner } from "@/lib/activity/log";
+import { apiErrorResponse } from "@/lib/api/errors";
+import { getWorkspaceEvaluation } from "@/lib/evaluation/evaluate";
 
 type RouteParams = {
   params: Promise<{ workspaceId: string }>;
 };
 
+/** Read-only. Evaluations are created only by the submit path (server-side). */
 export async function GET(_request: Request, context: RouteParams) {
   try {
     const { workspaceId } = await context.params;
@@ -29,28 +28,6 @@ export async function GET(_request: Request, context: RouteParams) {
       evidence: evaluation.evidence,
     });
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Failed to load evaluation.";
-    const status = message === "Unauthorized" ? 401 : 400;
-    return NextResponse.json({ error: message }, { status });
-  }
-}
-
-/** Re-run evaluation for a submitted workspace (testing / recovery). */
-export async function POST(_request: Request, context: RouteParams) {
-  try {
-    const { workspaceId } = await context.params;
-    await assertWorkspaceOwner(workspaceId);
-    const persisted = await evaluateWorkspace(workspaceId);
-    return NextResponse.json({
-      evaluation: persisted.evaluation,
-      report: persisted.report,
-      evidenceCount: persisted.evidenceCount,
-    });
-  } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Failed to run evaluation.";
-    const status = message === "Unauthorized" ? 401 : 400;
-    return NextResponse.json({ error: message }, { status });
+    return apiErrorResponse(error, "Failed to load evaluation.");
   }
 }

@@ -6,6 +6,7 @@ import {
   listActivityEvents,
   logActivityEvent,
 } from "@/lib/activity/log";
+import { apiErrorResponse } from "@/lib/api/errors";
 import { generateAlexReply } from "@/lib/chat/alex";
 import { generateSarahReply } from "@/lib/chat/sarah";
 import { createServiceClient } from "@/lib/supabase/admin";
@@ -102,7 +103,7 @@ export async function POST(
       throw new Error("Unknown agent.");
     }
 
-    const { data: agentMessage, error: agentMessageError } = await supabase
+    const { data: agentMessage, error: agentMessageError } = await admin
       .from("messages")
       .insert({
         workspace_id: workspaceId,
@@ -133,10 +134,7 @@ export async function POST(
       agentMessage,
     });
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Failed to send message.";
-    const status = message === "Unauthorized" ? 401 : 400;
-    return NextResponse.json({ error: message }, { status });
+    return apiErrorResponse(error, "Failed to send message.");
   }
 }
 
@@ -167,9 +165,6 @@ export async function GET(
 
     return NextResponse.json({ messages: data ?? [] });
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Failed to load messages.";
-    const status = message === "Unauthorized" ? 401 : 400;
-    return NextResponse.json({ error: message }, { status });
+    return apiErrorResponse(error, "Failed to load messages.");
   }
 }

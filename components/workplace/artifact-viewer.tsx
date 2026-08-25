@@ -29,7 +29,7 @@ export function ArtifactViewer({
 }: ArtifactViewerProps) {
   if (!artifact) {
     return (
-      <div className="flex h-full min-h-0 items-center justify-center overflow-hidden bg-[#fafafa] p-8 text-center">
+      <div className="flex h-full min-h-0 items-center justify-center overflow-hidden bg-apt-paper p-8 text-center">
         <div className="max-w-sm space-y-2">
           <p className="text-sm font-medium text-foreground">Nothing open</p>
           <p className="text-sm leading-6 text-muted-foreground">{placeholder}</p>
@@ -88,7 +88,7 @@ export function ArtifactViewer({
             </div>
           </div>
 
-          <div className="rounded-xl border bg-card p-5 shadow-sm">
+          <div className="border-t pt-5">
             <p className="whitespace-pre-wrap text-sm leading-7">
               {artifact.content}
             </p>
@@ -115,13 +115,11 @@ export function ArtifactViewer({
             </p>
           )}
         </div>
-        <ScrollArea className="min-h-0 flex-1 bg-[#fbfbfa]">
+        <ScrollArea className="min-h-0 flex-1 bg-apt-paper">
           <article className="mx-auto max-w-3xl px-6 py-6">
-            <div className="rounded-xl border bg-white p-6 shadow-sm">
-              <pre className="whitespace-pre-wrap font-sans text-sm leading-7 text-foreground">
-                {artifact.content}
-              </pre>
-            </div>
+            <pre className="whitespace-pre-wrap font-sans text-sm leading-7 text-foreground">
+              {artifact.content}
+            </pre>
           </article>
         </ScrollArea>
       </div>

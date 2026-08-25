@@ -2,13 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, LoaderCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -112,11 +106,19 @@ export function DecisionWorkspace({
 
   const draftRef = useRef(draft);
   const dirtyRef = useRef(false);
+  const statusRef = useRef(status);
   const autosaveTimer = useRef<number | null>(null);
+  const persistRef = useRef<(source: "autosave" | "manual_save") => Promise<void>>(
+    async () => undefined,
+  );
 
   useEffect(() => {
     draftRef.current = draft;
   }, [draft]);
+
+  useEffect(() => {
+    statusRef.current = status;
+  }, [status]);
 
   const persist = useCallback(
     async (source: "autosave" | "manual_save") => {
@@ -160,16 +162,20 @@ export function DecisionWorkspace({
     [workspaceId, onActivity],
   );
 
-  const scheduleAutosave = useEffectEvent(() => {
-    if (status === "submitted") return;
+  useEffect(() => {
+    persistRef.current = persist;
+  }, [persist]);
+
+  function scheduleAutosave() {
+    if (statusRef.current === "submitted") return;
     if (autosaveTimer.current) {
       window.clearTimeout(autosaveTimer.current);
     }
     autosaveTimer.current = window.setTimeout(() => {
       if (!dirtyRef.current) return;
-      void persist("autosave");
+      void persistRef.current("autosave");
     }, 1400);
-  });
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -282,19 +288,30 @@ export function DecisionWorkspace({
   const readOnly = status === "submitted";
   const savedLabel = formatSavedAt(savedAt);
 
+  useEffect(() => {
+    if (!confirmOpen) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !submitting) {
+        setConfirmOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [confirmOpen, submitting]);
+
   return (
     <div
       className={cn(
-        "flex h-full min-h-0 flex-col overflow-hidden bg-[#fbfbfa]",
+        "flex h-full min-h-0 flex-col overflow-hidden bg-apt-paper",
         variant === "page" && "min-h-dvh",
       )}
     >
-      <div className="shrink-0 border-b bg-background/90 px-6 py-4 backdrop-blur">
+      <div className="shrink-0 border-b bg-background px-5 py-4 sm:px-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
-              Decision workspace
-            </p>
+            <p className="apt-eyebrow">Decision workspace</p>
             <h2 className="mt-1 text-xl font-semibold tracking-tight">
               Write your investigation
             </h2>
@@ -337,25 +354,35 @@ export function DecisionWorkspace({
           )}
         >
           {loading ? (
-            <p className="text-sm text-muted-foreground">Loading draft…</p>
+            <div className="space-y-6" aria-busy="true" aria-live="polite">
+              <p className="text-sm text-muted-foreground">Loading draft…</p>
+              <div className="h-28 animate-pulse rounded-md bg-muted/50" />
+              <div className="h-36 animate-pulse rounded-md bg-muted/40" />
+              <div className="h-28 animate-pulse rounded-md bg-muted/30" />
+            </div>
           ) : (
             <>
               {SECTIONS.map((section, index) => (
                 <section key={section.key} className="space-y-3">
                   <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-[11px] text-muted-foreground">
+                    <span className="font-mono text-[11px] text-muted-foreground" aria-hidden>
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     <div>
-                      <h3 className="text-base font-semibold tracking-tight">
+                      <label
+                        htmlFor={`decision-${section.key}`}
+                        className="text-base font-semibold tracking-tight"
+                      >
                         {section.label}
-                      </h3>
+                      </label>
                       <p className="mt-0.5 text-sm text-muted-foreground">
                         {section.prompt}
                       </p>
                     </div>
                   </div>
                   <textarea
+                    id={`decision-${section.key}`}
+                    aria-label={section.label}
                     value={draft[section.key]}
                     onChange={(event) =>
                       updateField(section.key, event.target.value)
@@ -364,8 +391,8 @@ export function DecisionWorkspace({
                     rows={section.rows}
                     disabled={readOnly || loading}
                     className={cn(
-                      "w-full resize-y rounded-xl border border-black/8 bg-white px-4 py-3.5 text-[15px] leading-7 text-foreground shadow-[0_1px_0_rgba(0,0,0,0.03)] outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground/70",
-                      "focus-visible:border-[#1D3045]/35 focus-visible:ring-4 focus-visible:ring-[#1D3045]/8",
+                      "w-full resize-y rounded-md border border-black/10 bg-white px-4 py-3.5 text-[15px] leading-7 text-foreground outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground/70",
+                      "focus-visible:border-apt-ink/40 focus-visible:ring-3 focus-visible:ring-apt-ink/10",
                       "disabled:cursor-not-allowed disabled:bg-muted/30 disabled:opacity-80",
                     )}
                   />
@@ -387,20 +414,26 @@ export function DecisionWorkspace({
                   </div>
                 </div>
 
-                <div className="grid gap-2 sm:grid-cols-3">
+                <div
+                  role="radiogroup"
+                  aria-label="Confidence level"
+                  className="grid gap-2 sm:grid-cols-3"
+                >
                   {CONFIDENCE_OPTIONS.map((option) => {
                     const selected = draft.confidence === option.value;
                     return (
                       <button
                         key={option.value}
                         type="button"
+                        role="radio"
+                        aria-checked={selected}
                         disabled={readOnly}
                         onClick={() => updateField("confidence", option.value)}
                         className={cn(
-                          "rounded-xl border px-4 py-3 text-left transition-colors",
+                          "rounded-md border px-4 py-3 text-left transition-colors duration-150",
                           selected
-                            ? "border-[#1D3045] bg-[#1D3045] text-white"
-                            : "border-black/8 bg-white hover:bg-muted/40",
+                            ? "border-apt-ink bg-apt-ink text-white"
+                            : "border-black/10 bg-white hover:bg-muted/40",
                           readOnly && "cursor-not-allowed opacity-80",
                         )}
                       >
@@ -424,7 +457,10 @@ export function DecisionWorkspace({
           )}
 
           {error && (
-            <p className="rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+            <p
+              role="alert"
+              className="rounded-md border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+            >
               {error}
             </p>
           )}
@@ -468,12 +504,18 @@ export function DecisionWorkspace({
       </div>
 
       {confirmOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6"
+          onClick={() => {
+            if (!submitting) setConfirmOpen(false);
+          }}
+        >
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="submit-confirm-title"
-            className="w-full max-w-md rounded-2xl border bg-background p-6 shadow-xl"
+            className="w-full max-w-md rounded-lg border bg-background p-6 shadow-lg"
+            onClick={(event) => event.stopPropagation()}
           >
             <h3
               id="submit-confirm-title"
@@ -497,6 +539,7 @@ export function DecisionWorkspace({
               <Button
                 type="button"
                 disabled={submitting}
+                aria-busy={submitting}
                 onClick={() => void handleSubmit()}
               >
                 {submitting ? "Evaluating…" : "Confirm submit"}

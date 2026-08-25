@@ -26,11 +26,11 @@ import type {
   WorkplaceAgent,
   WorkplaceArtifact,
 } from "@/lib/scenarios/northstar/types";
-import type { Scenario } from "@/types/scenario";
+import type { PublicScenario } from "@/types/scenario";
 
 type WorkspaceClientProps = {
   workspaceId: string;
-  scenario: Scenario;
+  scenario: PublicScenario;
   agents: WorkplaceAgent[];
   artifacts: WorkplaceArtifact[];
 };
@@ -103,13 +103,11 @@ export function WorkspaceClient({
     const category = getInvestigationCategory(artifact);
     const nextSection = CATEGORY_TO_SECTION[category];
 
-    // Optimistic UI — show content immediately.
     startTransition(() => {
       setSelectedArtifactId(artifact.id);
       setSection(nextSection);
     });
 
-    // Skip duplicate open of the same artifact in a row.
     if (artifact.id === selectedArtifactId) {
       return;
     }
@@ -147,8 +145,8 @@ export function WorkspaceClient({
         : null;
 
     return (
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(200px,280px)_minmax(0,1fr)] overflow-hidden">
-        <div className="flex min-h-0 flex-col overflow-hidden border-r bg-[#f7f8fa]">
+      <div className="grid min-h-0 flex-1 grid-rows-[minmax(140px,36%)_minmax(0,1fr)] overflow-hidden md:grid-rows-none md:grid-cols-[minmax(200px,260px)_minmax(0,1fr)]">
+        <div className="flex min-h-0 flex-col overflow-hidden border-b bg-apt-surface md:border-r md:border-b-0">
           <div className="shrink-0 border-b px-4 py-3">
             <p className="text-sm font-medium">{copy.title}</p>
             <p className="text-xs text-muted-foreground">
@@ -174,55 +172,62 @@ export function WorkspaceClient({
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-background">
-      <header className="flex shrink-0 items-center justify-between border-b px-5 py-3">
-        <div>
-          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-            {scenario.company} · {scenario.team} · {scenario.role}
+      <header className="flex shrink-0 items-center justify-between gap-3 border-b px-4 py-3 sm:px-5">
+        <div className="min-w-0">
+          <p className="apt-eyebrow truncate">
+            {scenario.company} · {scenario.team}
           </p>
-          <h1 className="text-lg font-semibold">{scenario.title}</h1>
+          <h1 className="truncate text-base font-semibold tracking-tight sm:text-lg">
+            {scenario.title}
+          </h1>
         </div>
-        <div className="flex items-center gap-3">
-          <p className="hidden text-sm text-muted-foreground sm:block">
-            {scenario.timeLimitMinutes} min investigation
+        <div className="flex shrink-0 items-center gap-2">
+          <p className="hidden text-sm text-muted-foreground md:block">
+            {scenario.timeLimitMinutes} min
           </p>
           <Button
-            variant="outline"
-            onClick={() => setSection("decision")}
-          >
-            Decision
-          </Button>
-          <Button
+            size="sm"
             nativeButton={false}
             render={<Link href={`/work/${workspaceId}/submit`} />}
           >
-            Submit investigation
+            Submit
           </Button>
         </div>
       </header>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[min(180px,28vw)_minmax(0,1fr)_min(300px,32vw)] overflow-hidden lg:grid-cols-[220px_minmax(0,1fr)_320px]">
-        <div className="min-h-0 overflow-hidden">
+      {/* Mobile / tablet navigation */}
+      <div className="shrink-0 lg:hidden">
+        <WorkplaceNav
+          active={section}
+          onChange={handleSectionChange}
+          orientation="horizontal"
+        />
+      </div>
+
+      <div className="grid min-h-0 flex-1 overflow-hidden lg:grid-cols-[200px_minmax(0,1fr)_300px] xl:grid-cols-[220px_minmax(0,1fr)_320px]">
+        <div className="hidden min-h-0 overflow-hidden lg:block">
           <WorkplaceNav active={section} onChange={handleSectionChange} />
         </div>
 
-        <section className="flex min-h-0 flex-col overflow-hidden border-r">
+        <section
+          aria-label="Main workplace"
+          className="flex min-h-0 flex-col overflow-hidden border-r-0 lg:border-r"
+        >
           {section === "task" && (
             <ScrollArea className="min-h-0 flex-1">
-              <div className="space-y-6 p-6">
+              <div className="space-y-8 p-5 sm:p-6">
                 <div>
-                  <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                    Assigned task
-                  </p>
-                  <h2 className="mt-2 text-2xl font-semibold tracking-tight">
+                  <p className="apt-eyebrow">Assigned task</p>
+                  <h2 className="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">
                     {scenario.title}
                   </h2>
                 </div>
 
-                <div className="rounded-xl border bg-muted/20 p-5">
-                  <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                    Incident
+                <div className="space-y-2 border-y py-5">
+                  <p className="apt-eyebrow">Incident</p>
+                  <p className="text-[15px] leading-7 text-foreground/90">
+                    {scenario.incident}
                   </p>
-                  <p className="mt-2 text-base leading-7">{scenario.incident}</p>
                 </div>
 
                 <div className="space-y-2">
@@ -230,33 +235,34 @@ export function WorkspaceClient({
                   <p className="text-sm leading-7 text-muted-foreground">
                     You have {scenario.timeLimitMinutes} minutes. Inspect source,
                     logs, customer reports, Slack, and prior incidents. Message
-                    teammates on the right when you need context.
+                    teammates when you need context.
                   </p>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                <ul className="divide-y border-y">
                   {(
                     [
                       ["source", "Source"],
                       ["logs", "Logs"],
-                      ["reports", "Reports"],
+                      ["reports", "Customer Reports"],
                       ["slack", "Slack"],
-                      ["incidents", "Incidents"],
+                      ["incidents", "Previous Incidents"],
                     ] as const
                   ).map(([key, label]) => (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => setSection(key)}
-                      className="rounded-xl border px-4 py-3 text-left transition-colors hover:bg-muted/40"
-                    >
-                      <p className="text-xs text-muted-foreground">{label}</p>
-                      <p className="mt-1 text-lg font-semibold">
-                        {groups[key].length}
-                      </p>
-                    </button>
+                    <li key={key}>
+                      <button
+                        type="button"
+                        onClick={() => setSection(key)}
+                        className="flex w-full items-center justify-between py-3 text-left transition-colors hover:bg-muted/30"
+                      >
+                        <span className="text-sm font-medium">{label}</span>
+                        <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                          {groups[key].length}
+                        </span>
+                      </button>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
             </ScrollArea>
           )}
@@ -275,34 +281,49 @@ export function WorkspaceClient({
           )}
 
           {section === "team" && (
-            <ScrollArea className="min-h-0 flex-1">
+            <div className="min-h-0 flex-1 lg:hidden">
+              <PeoplePanel
+                workspaceId={workspaceId}
+                agents={agents}
+                activeAgentId={activeAgentId}
+                onSelectAgent={setActiveAgentId}
+                onActivity={bumpActivity}
+              />
+            </div>
+          )}
+
+          {section === "team" && (
+            <ScrollArea className="hidden min-h-0 flex-1 lg:block">
               <div className="space-y-4 p-6">
                 <div>
-                  <h2 className="text-lg font-semibold">Team</h2>
+                  <h2 className="text-lg font-semibold tracking-tight">People</h2>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Message teammates from the right panel.
+                    Message teammates from the panel on the right.
                   </p>
                 </div>
-                <div className="space-y-3">
+                <ul className="divide-y border-y">
                   {agents.map((agent) => (
-                    <button
-                      key={agent.id}
-                      type="button"
-                      onClick={() => setActiveAgentId(agent.id)}
-                      className="flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors hover:bg-muted/40"
-                    >
-                      <div className="flex size-10 items-center justify-center rounded-full bg-[#1D3045] text-sm font-semibold text-white">
-                        {agent.display_name.slice(0, 1)}
-                      </div>
-                      <div>
-                        <p className="font-medium">{agent.display_name}</p>
-                        <p className="text-sm text-muted-foreground">
-                          {agent.title}
-                        </p>
-                      </div>
-                    </button>
+                    <li key={agent.id}>
+                      <button
+                        type="button"
+                        onClick={() => setActiveAgentId(agent.id)}
+                        className="flex w-full items-center gap-3 py-3 text-left transition-colors hover:bg-muted/30"
+                      >
+                        <div className="flex size-9 items-center justify-center rounded-full bg-apt-ink text-xs font-semibold text-white">
+                          {agent.display_name.slice(0, 1)}
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium">
+                            {agent.display_name}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {agent.title}
+                          </p>
+                        </div>
+                      </button>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
             </ScrollArea>
           )}
@@ -315,7 +336,7 @@ export function WorkspaceClient({
           )}
         </section>
 
-        <div className="min-h-0 overflow-hidden">
+        <div className="hidden min-h-0 overflow-hidden lg:block">
           <PeoplePanel
             workspaceId={workspaceId}
             agents={agents}

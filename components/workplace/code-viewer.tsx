@@ -1,16 +1,12 @@
 "use client";
 
 import { useMemo } from "react";
-import { Check, Copy, Eye, FileCode2 } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import {
-  getArtifactDisplayType,
-  languageFromPath,
-} from "@/lib/artifacts/classify";
+import { languageFromPath } from "@/lib/artifacts/classify";
 import { cn } from "@/lib/utils";
 import type { WorkplaceArtifact } from "@/lib/scenarios/northstar/types";
 
@@ -28,7 +24,6 @@ export function CodeViewer({ artifact, className }: CodeViewerProps) {
   const [copied, setCopied] = useState(false);
   const lines = useMemo(() => splitLines(artifact.content), [artifact.content]);
   const language = languageFromPath(artifact.path);
-  const displayType = getArtifactDisplayType(artifact);
   const lineNumberWidth = Math.max(2, String(lines.length).length);
 
   async function copyPath() {
@@ -48,25 +43,15 @@ export function CodeViewer({ artifact, className }: CodeViewerProps) {
         className,
       )}
     >
-      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-4 py-2.5 text-zinc-200">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-4 py-2.5 text-zinc-200">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <FileCode2 className="size-3.5 shrink-0 text-zinc-400" />
             <p className="truncate font-mono text-xs text-zinc-300">
               {artifact.path}
             </p>
-            <Badge
-              variant="outline"
-              className="border-white/15 bg-white/5 text-[10px] text-zinc-300"
-            >
+            <span className="text-[10px] tracking-wide text-zinc-500 uppercase">
               {language}
-            </Badge>
-            <Badge
-              variant="outline"
-              className="border-white/15 bg-white/5 text-[10px] text-zinc-300"
-            >
-              {displayType}
-            </Badge>
+            </span>
           </div>
           {artifact.description && (
             <p className="mt-1 truncate text-xs text-zinc-500">
@@ -76,14 +61,12 @@ export function CodeViewer({ artifact, className }: CodeViewerProps) {
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/5 px-2 py-1 text-[11px] text-zinc-400">
-            <Eye className="size-3" />
-            Read-only
-          </span>
+          <span className="text-[11px] text-zinc-500">Read-only</span>
           <Button
             type="button"
             size="xs"
             variant="ghost"
+            aria-label={copied ? "Path copied" : "Copy file path"}
             className="text-zinc-300 hover:bg-white/10 hover:text-white"
             onClick={() => void copyPath()}
           >
@@ -102,7 +85,10 @@ export function CodeViewer({ artifact, className }: CodeViewerProps) {
                   key={`${artifact.id}-${index}`}
                   className="hover:bg-white/[0.03]"
                 >
-                  <td className="sticky left-0 select-none border-r border-white/5 bg-[#0c1015] px-3 py-0 text-right text-zinc-600 align-top">
+                  <td
+                    aria-hidden
+                    className="sticky left-0 select-none border-r border-white/5 bg-[#0c1015] px-3 py-0 text-right text-zinc-600 align-top"
+                  >
                     <span
                       className="inline-block"
                       style={{ minWidth: `${lineNumberWidth}ch` }}

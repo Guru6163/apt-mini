@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
-import { briefing, knowledge } from "../lib/scenarios/northstar/briefing";
+import { briefing } from "../lib/scenarios/northstar/briefing";
+import { knowledge } from "../lib/scenarios/northstar/knowledge";
 import { customerReports } from "../lib/scenarios/northstar/customer-reports";
 import { files } from "../lib/scenarios/northstar/files";
 

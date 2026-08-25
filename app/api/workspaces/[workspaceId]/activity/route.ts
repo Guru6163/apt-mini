@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 
 import {
+  clientLogActivityInputSchema,
   listActivityEvents,
-  logActivityEvent,
-  logActivityInputSchema,
+  logClientActivityEvent,
 } from "@/lib/activity/log";
+import { apiErrorResponse } from "@/lib/api/errors";
 
 export async function GET(
   _request: Request,
@@ -15,10 +16,7 @@ export async function GET(
     const events = await listActivityEvents(workspaceId);
     return NextResponse.json({ events });
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Failed to load activity.";
-    const status = message === "Unauthorized" ? 401 : 400;
-    return NextResponse.json({ error: message }, { status });
+    return apiErrorResponse(error, "Failed to load activity.");
   }
 }
 
@@ -29,13 +27,10 @@ export async function POST(
   try {
     const { workspaceId } = await context.params;
     const body = await request.json();
-    const parsed = logActivityInputSchema.parse(body);
-    const event = await logActivityEvent(workspaceId, parsed);
+    const parsed = clientLogActivityInputSchema.parse(body);
+    const event = await logClientActivityEvent(workspaceId, parsed);
     return NextResponse.json({ event });
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Failed to log activity.";
-    const status = message === "Unauthorized" ? 401 : 400;
-    return NextResponse.json({ error: message }, { status });
+    return apiErrorResponse(error, "Failed to log activity.");
   }
 }

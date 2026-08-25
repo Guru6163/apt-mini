@@ -494,11 +494,12 @@ export function useVideoScrub(containerRef: RefObject<HTMLElement | null>) {
 
     void buildBank();
 
+    const lru = lruRef.current;
     return () => {
       cancelled = true;
       if (watchdog) clearTimeout(watchdog);
-      for (const bmp of lruRef.current.values()) bmp?.close();
-      lruRef.current.clear();
+      for (const bmp of lru.values()) bmp?.close();
+      lru.clear();
     };
   }, []);
 

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { apiErrorResponse } from "@/lib/api/errors";
 import { decisionDraftSchema } from "@/lib/decision/schema";
 import {
   getDecision,
@@ -18,16 +19,6 @@ const submitBodySchema = z.object({
   draft: decisionDraftSchema,
 });
 
-function errorMessage(error: unknown, fallback: string) {
-  if (error instanceof z.ZodError) {
-    return error.issues[0]?.message ?? fallback;
-  }
-  if (error instanceof Error) {
-    return error.message;
-  }
-  return fallback;
-}
-
 export async function GET(
   _request: Request,
   context: RouteContext<"/api/workspaces/[workspaceId]/decision">,
@@ -37,9 +28,7 @@ export async function GET(
     const decision = await getDecision(workspaceId);
     return NextResponse.json({ decision });
   } catch (error) {
-    const message = errorMessage(error, "Failed to load decision.");
-    const status = message === "Unauthorized" ? 401 : 400;
-    return NextResponse.json({ error: message }, { status });
+    return apiErrorResponse(error, "Failed to load decision.");
   }
 }
 
@@ -56,9 +45,7 @@ export async function PUT(
     });
     return NextResponse.json({ decision });
   } catch (error) {
-    const message = errorMessage(error, "Failed to save decision.");
-    const status = message === "Unauthorized" ? 401 : 400;
-    return NextResponse.json({ error: message }, { status });
+    return apiErrorResponse(error, "Failed to save decision.");
   }
 }
 
@@ -84,7 +71,11 @@ export async function POST(
       };
     } catch (error) {
       evaluationError =
-        error instanceof Error ? error.message : "Evaluation failed.";
+        process.env.NODE_ENV === "production"
+          ? "Evaluation failed. Refresh the report page shortly."
+          : error instanceof Error
+            ? error.message
+            : "Evaluation failed.";
     }
 
     return NextResponse.json({
@@ -93,8 +84,6 @@ export async function POST(
       evaluationError,
     });
   } catch (error) {
-    const message = errorMessage(error, "Failed to submit decision.");
-    const status = message === "Unauthorized" ? 401 : 400;
-    return NextResponse.json({ error: message }, { status });
+    return apiErrorResponse(error, "Failed to submit decision.");
   }
 }

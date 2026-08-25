@@ -5,6 +5,7 @@ import {
   listActivityEvents,
   logActivityEvent,
 } from "@/lib/activity/log";
+import { apiErrorResponse } from "@/lib/api/errors";
 import { generateSarahReply } from "@/lib/chat/sarah";
 import { sarahChatRequestSchema } from "@/lib/chat/sarah-schema";
 import { createServiceClient } from "@/lib/supabase/admin";
@@ -93,7 +94,8 @@ export async function POST(
       activityEvents,
     });
 
-    const { data: agentMessage, error: agentMessageError } = await supabase
+    const admin = createServiceClient();
+    const { data: agentMessage, error: agentMessageError } = await admin
       .from("messages")
       .insert({
         workspace_id: workspaceId,
@@ -129,10 +131,7 @@ export async function POST(
       agentMessage,
     });
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Failed to message Sarah.";
-    const status = message === "Unauthorized" ? 401 : 400;
-    return NextResponse.json({ error: message }, { status });
+    return apiErrorResponse(error, "Failed to message Sarah.");
   }
 }
 
@@ -161,9 +160,6 @@ export async function GET(
       messages: data ?? [],
     });
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Failed to load Sarah chat.";
-    const status = message === "Unauthorized" ? 401 : 400;
-    return NextResponse.json({ error: message }, { status });
+    return apiErrorResponse(error, "Failed to load Sarah chat.");
   }
 }

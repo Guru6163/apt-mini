@@ -23,20 +23,18 @@ export function AuthForm({ nextPath = "/workplace" }: AuthFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
 
   return (
-    <div className="w-full max-w-sm space-y-6">
+    <div className="w-full max-w-sm space-y-7">
       <div className="space-y-2">
-        <p className="text-sm font-medium tracking-wide text-muted-foreground">
-          Apt Mini
-        </p>
+        <p className="apt-eyebrow">Apt Mini</p>
         <h1 className="text-2xl font-semibold tracking-tight">
           {mode === "signin" ? "Sign in" : "Create account"}
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm leading-6 text-muted-foreground">
           Enter the workplace to begin the Northstar assessment.
         </p>
       </div>
 
-      <form action={formAction} className="space-y-4">
+      <form action={formAction} className="space-y-4" aria-busy={pending}>
         <input type="hidden" name="next" value={nextPath} />
 
         {mode === "signup" && (
@@ -60,6 +58,7 @@ export function AuthForm({ nextPath = "/workplace" }: AuthFormProps) {
             autoComplete="email"
             required
             placeholder="you@company.com"
+            aria-invalid={Boolean(state.error)}
           />
         </div>
 
@@ -75,16 +74,19 @@ export function AuthForm({ nextPath = "/workplace" }: AuthFormProps) {
             required
             minLength={6}
             placeholder="••••••••"
+            aria-invalid={Boolean(state.error)}
           />
         </div>
 
         {state.error && (
-          <p className="text-sm text-destructive">{state.error}</p>
+          <p role="alert" aria-live="polite" className="text-sm text-destructive">
+            {state.error}
+          </p>
         )}
 
         <Button type="submit" className="w-full" disabled={pending}>
           {pending
-            ? "Please wait..."
+            ? "Please wait…"
             : mode === "signin"
               ? "Sign in"
               : "Create account"}
@@ -97,7 +99,7 @@ export function AuthForm({ nextPath = "/workplace" }: AuthFormProps) {
             No account?{" "}
             <button
               type="button"
-              className="font-medium text-foreground underline-offset-4 hover:underline"
+              className="font-medium text-foreground underline-offset-4 hover:underline focus-visible:underline"
               onClick={() => setMode("signup")}
             >
               Sign up
@@ -108,7 +110,7 @@ export function AuthForm({ nextPath = "/workplace" }: AuthFormProps) {
             Already have an account?{" "}
             <button
               type="button"
-              className="font-medium text-foreground underline-offset-4 hover:underline"
+              className="font-medium text-foreground underline-offset-4 hover:underline focus-visible:underline"
               onClick={() => setMode("signin")}
             >
               Sign in

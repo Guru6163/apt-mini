@@ -4,6 +4,7 @@ import { WorkspaceClient } from "@/components/workplace/workspace-client";
 import { loadWorkplaceCatalog } from "@/lib/scenarios/northstar/catalog";
 import { getScenario } from "@/lib/scenarios/northstar";
 import { getWorkspace } from "@/lib/workspaces/start";
+import { toPublicScenario } from "@/types/scenario";
 
 export default async function WorkspacePage({
   params,
@@ -28,7 +29,7 @@ export default async function WorkspacePage({
   return (
     <WorkspaceClient
       workspaceId={workspace.id}
-      scenario={scenario}
+      scenario={toPublicScenario(scenario)}
       agents={agents}
       artifacts={artifacts}
     />

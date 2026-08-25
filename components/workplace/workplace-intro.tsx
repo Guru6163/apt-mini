@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState } from "react";
-import { ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -41,44 +40,32 @@ export function WorkplaceIntro({
   ];
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(29,48,69,0.08),_transparent_55%)]">
-      <div className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-6 py-16">
+    <main className="min-h-dvh bg-background">
+      <div className="mx-auto flex min-h-dvh max-w-2xl flex-col justify-center px-6 py-16">
         <div className="space-y-10">
           <div className="space-y-4">
-            <p className="text-sm font-medium tracking-[0.18em] text-muted-foreground uppercase">
-              Joining
-            </p>
-            <h1 className="text-5xl font-semibold tracking-tight md:text-6xl">
+            <p className="apt-eyebrow">Joining</p>
+            <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
               {companyName}
             </h1>
-            <p className="max-w-2xl text-lg leading-8 text-muted-foreground">
+            <p className="max-w-xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
               {companyDescription}
             </p>
           </div>
 
-          <dl className="grid gap-4 border-y py-6 sm:grid-cols-2">
+          <dl className="grid gap-5 border-y py-6 sm:grid-cols-2">
             {details.map((item) => (
               <div key={item.label} className="space-y-1">
-                <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                  {item.label}
-                </dt>
+                <dt className="apt-eyebrow">{item.label}</dt>
                 <dd className="text-base font-medium">{item.value}</dd>
               </div>
             ))}
           </dl>
 
           <div className="space-y-3">
-            <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              Incident
-            </p>
-            <p className="max-w-2xl text-xl leading-8 font-medium text-balance">
+            <p className="apt-eyebrow">Incident</p>
+            <p className="max-w-xl text-lg leading-8 font-medium text-balance sm:text-xl">
               {incident}
-            </p>
-          </div>
-
-          <div className="max-w-xl space-y-2 rounded-2xl border bg-background/80 p-5">
-            <p className="text-base font-medium">
-              You have {timeLimitMinutes} minutes.
             </p>
             <p className="text-sm leading-6 text-muted-foreground">
               How you investigate the problem is up to you.
@@ -86,12 +73,13 @@ export function WorkplaceIntro({
           </div>
 
           <form action={formAction} className="flex flex-col items-start gap-3">
-            <Button type="submit" size="lg" disabled={pending}>
-              {pending ? "Opening workspace..." : "Enter Workspace"}
-              {!pending && <ArrowRight data-icon="inline-end" />}
+            <Button type="submit" size="lg" disabled={pending} aria-busy={pending}>
+              {pending ? "Opening workspace…" : "Enter Workspace"}
             </Button>
             {state.error && (
-              <p className="text-sm text-destructive">{state.error}</p>
+              <p role="alert" className="text-sm text-destructive">
+                {state.error}
+              </p>
             )}
           </form>
         </div>

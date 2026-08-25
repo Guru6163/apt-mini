@@ -39,6 +39,9 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-apt-ink: var(--apt-ink);
+  --color-apt-surface: var(--apt-surface);
+  --color-apt-paper: var(--apt-paper);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -49,6 +52,12 @@
 }
 
 :root {
+  --font-sans: "Helvetica Neue ME", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-geist-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --apt-ink: #1d3045;
+  --apt-surface: #f7f8fa;
+  --apt-paper: #fbfbfa;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -72,7 +81,7 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  --radius: 0.5rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -126,12 +135,52 @@
   }
   body {
     overflow-x: hidden;
-    font-family:
-      "Helvetica Neue ME",
-      "Helvetica Neue",
-      Helvetica,
-      Arial,
-      sans-serif;
-    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    @apply bg-background text-foreground antialiased;
   }
+  :focus-visible {
+    outline: 2px solid color-mix(in oklab, var(--apt-ink) 55%, transparent);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@keyframes report-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.report-reveal {
+  animation: report-reveal 480ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .report-reveal {
+    animation: none;
+  }
+}
+
+.apt-eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--apt-ink) 48%, transparent);
 }

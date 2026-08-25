@@ -79,38 +79,39 @@ export function ActivityPanel({
   }, [timeline.length]);
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-[#fbfbfa]">
-      <header className="shrink-0 border-b border-black/[0.06] bg-background px-6 py-5">
-        <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
-          Work trace
-        </p>
+    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-apt-paper">
+      <header className="shrink-0 border-b px-5 py-4 sm:px-6">
+        <p className="apt-eyebrow">Work trace</p>
         <h2 className="mt-1 text-lg font-semibold tracking-tight">Activity</h2>
         <p className="mt-1 max-w-md text-sm leading-6 text-muted-foreground">
-          A chronological record of what you opened, asked, and decided. The
-          work itself is evidence.
+          A chronological record of what you opened, asked, and decided.
         </p>
       </header>
 
       <ScrollArea className="min-h-0 flex-1">
-        <div className="px-6 py-6">
+        <div className="px-5 py-6 sm:px-6">
           {error && (
-            <p className="text-sm text-destructive">{error}</p>
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+
+          {!loaded && !error && (
+            <p className="text-sm text-muted-foreground" aria-live="polite">
+              Loading work trace…
+            </p>
           )}
 
           {loaded && !error && timeline.length === 0 && (
-            <div className="rounded-xl border border-dashed border-black/10 bg-white/60 px-5 py-8 text-center">
+            <div className="py-10 text-center">
               <p className="text-sm font-medium text-foreground">
                 No activity yet
               </p>
               <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
                 Open source, logs, reports, or message a teammate. Each action
-                will appear here in order.
+                appears here in order.
               </p>
             </div>
-          )}
-
-          {!loaded && !error && (
-            <p className="text-sm text-muted-foreground">Loading work trace…</p>
           )}
 
           {timeline.length > 0 && (

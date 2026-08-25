@@ -44,6 +44,27 @@ export const dimensionResultSchema = z.object({
 
 export type DimensionResult = z.infer<typeof dimensionResultSchema>;
 
+/** Evidence-backed capability observation (not personality praise). */
+export const workDemonstratedObservationSchema = z.object({
+  observation: z
+    .string()
+    .trim()
+    .min(1)
+    .max(220)
+    .describe(
+      "Concise observation of demonstrated work behavior, e.g. 'You inspected three independent sources before proposing a fix.'",
+    ),
+  evidence: z
+    .array(z.string().trim().min(1).max(300))
+    .min(1)
+    .max(4)
+    .describe("Concrete activity/submission citations that justify the observation"),
+});
+
+export type WorkDemonstratedObservation = z.infer<
+  typeof workDemonstratedObservationSchema
+>;
+
 export const aptEvaluationReportSchema = z.object({
   overallSummary: z.string().trim().min(1).max(2000),
   processQualitySummary: z
@@ -66,6 +87,13 @@ export const aptEvaluationReportSchema = z.object({
     adaptability: dimensionResultSchema,
     execution: dimensionResultSchema,
   }),
+  workDemonstrated: z
+    .array(workDemonstratedObservationSchema)
+    .max(5)
+    .default([])
+    .describe(
+      "3–5 capability observations, each backed by real activity evidence. No generic praise.",
+    ),
   strengths: z.array(z.string().trim().min(1).max(300)).max(8),
   gaps: z.array(z.string().trim().min(1).max(300)).max(8),
   recommendedHireSignal: hireSignalSchema,
@@ -103,6 +131,18 @@ export const aptEvaluationJsonSchema = {
     },
     strengths: { type: "array", items: { type: "string" } },
     gaps: { type: "array", items: { type: "string" } },
+    workDemonstrated: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          observation: { type: "string" },
+          evidence: { type: "array", items: { type: "string" } },
+        },
+        required: ["observation", "evidence"],
+      },
+    },
     recommendedHireSignal: {
       type: "string",
       enum: ["no", "lean_no", "lean_yes", "yes"],
@@ -113,6 +153,7 @@ export const aptEvaluationJsonSchema = {
     "processQualitySummary",
     "answerQualitySummary",
     "dimensions",
+    "workDemonstrated",
     "strengths",
     "gaps",
     "recommendedHireSignal",

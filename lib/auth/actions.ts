@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 
+import { safeRedirectPath } from "@/lib/auth/redirect";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthActionState = {
@@ -14,7 +15,7 @@ export async function signIn(
 ): Promise<AuthActionState> {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
-  const next = String(formData.get("next") ?? "/workplace");
+  const next = safeRedirectPath(String(formData.get("next") ?? "/workplace"));
 
   if (!email || !password) {
     return { error: "Email and password are required." };
@@ -30,7 +31,7 @@ export async function signIn(
     return { error: error.message };
   }
 
-  redirect(next.startsWith("/") ? next : "/workplace");
+  redirect(next);
 }
 
 export async function signUp(
@@ -40,7 +41,7 @@ export async function signUp(
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const fullName = String(formData.get("fullName") ?? "").trim();
-  const next = String(formData.get("next") ?? "/workplace");
+  const next = safeRedirectPath(String(formData.get("next") ?? "/workplace"));
 
   if (!email || !password) {
     return { error: "Email and password are required." };
@@ -72,7 +73,7 @@ export async function signUp(
     };
   }
 
-  redirect(next.startsWith("/") ? next : "/workplace");
+  redirect(next);
 }
 
 export async function signOut() {

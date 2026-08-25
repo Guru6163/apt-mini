@@ -1,3 +1,17 @@
+/**
+ * Candidate-facing scenario fields only.
+ * Never include ground truth, personas, or other evaluator secrets.
+ */
+export type PublicScenario = {
+  id: string;
+  company: string;
+  role: string;
+  team: string;
+  title: string;
+  incident: string;
+  timeLimitMinutes: number;
+};
+
 export type ScenarioFile = {
   id: string;
   name: string;
@@ -19,14 +33,7 @@ export type CustomerReport = {
   amount: string;
 };
 
-export type Scenario = {
-  id: string;
-  company: string;
-  role: string;
-  team: string;
-  title: string;
-  incident: string;
-  timeLimitMinutes: number;
+export type Scenario = PublicScenario & {
   briefing: {
     headline: string;
     paragraphs: string[];
@@ -40,3 +47,15 @@ export type Scenario = {
     sarahPersona: string;
   };
 };
+
+export function toPublicScenario(scenario: Scenario): PublicScenario {
+  return {
+    id: scenario.id,
+    company: scenario.company,
+    role: scenario.role,
+    team: scenario.team,
+    title: scenario.title,
+    incident: scenario.incident,
+    timeLimitMinutes: scenario.timeLimitMinutes,
+  };
+}

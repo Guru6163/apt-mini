@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,31 +32,115 @@ export function PeoplePanel({
   const activeAgent =
     agents.find((agent) => agent.id === activeAgentId) ?? agents[0] ?? null;
 
+  return (
+    <aside
+      aria-label="People and chat"
+      className="flex h-full min-h-0 flex-col overflow-hidden border-l bg-background"
+    >
+      <div className="shrink-0 border-b px-4 py-3.5">
+        <p className="text-sm font-medium">People</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">Payments team</p>
+      </div>
+
+      <div
+        role="listbox"
+        aria-label="Teammates"
+        className="shrink-0 space-y-0.5 border-b p-1.5"
+      >
+        {agents.map((agent) => {
+          const selected = agent.id === activeAgent?.id;
+
+          return (
+            <button
+              key={agent.id}
+              type="button"
+              role="option"
+              aria-selected={selected}
+              onClick={() => onSelectAgent(agent.id)}
+              className={cn(
+                "flex w-full items-start gap-3 rounded-md px-3 py-2.5 text-left transition-colors duration-150",
+                selected ? "bg-muted" : "hover:bg-muted/50",
+              )}
+            >
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-apt-ink text-[11px] font-semibold text-white">
+                {agent.display_name.slice(0, 1)}
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-medium">{agent.display_name}</p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {agent.title}
+                </p>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {activeAgent ? (
+        <AgentChatThread
+          key={activeAgent.id}
+          workspaceId={workspaceId}
+          agent={activeAgent}
+          onActivity={onActivity}
+        />
+      ) : (
+        <div className="flex flex-1 items-center px-4 text-sm text-muted-foreground">
+          No teammates available.
+        </div>
+      )}
+    </aside>
+  );
+}
+
+function AgentChatThread({
+  workspaceId,
+  agent,
+  onActivity,
+}: {
+  workspaceId: string;
+  agent: WorkplaceAgent;
+  onActivity: () => void;
+}) {
+  const inputId = useId();
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [historyLoading, setHistoryLoading] = useState(true);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [suggestedLooks, setSuggestedLooks] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!activeAgent) return;
-
     let cancelled = false;
-    setSuggestedLooks([]);
 
     async function loadMessages() {
-      const endpoint =
-        activeAgent!.slug === "alex"
-          ? `/api/workspaces/${workspaceId}/alex`
-          : activeAgent!.slug === "sarah"
-            ? `/api/workspaces/${workspaceId}/sarah`
-            : `/api/workspaces/${workspaceId}/chat?agentId=${activeAgent!.id}`;
+      try {
+        const endpoint =
+          agent.slug === "alex"
+            ? `/api/workspaces/${workspaceId}/alex`
+            : agent.slug === "sarah"
+              ? `/api/workspaces/${workspaceId}/sarah`
+              : `/api/workspaces/${workspaceId}/chat?agentId=${agent.id}`;
 
-      const response = await fetch(endpoint);
-      const data = await response.json();
+        const response = await fetch(endpoint);
+        const data = await response.json();
 
-      if (!cancelled && response.ok) {
+        if (cancelled) return;
+
+        if (!response.ok) {
+          throw new Error(data.error ?? "Failed to load messages.");
+        }
+
         setMessages(data.messages ?? []);
+      } catch (loadError) {
+        if (!cancelled) {
+          setError(
+            loadError instanceof Error
+              ? loadError.message
+              : "Failed to load messages.",
+          );
+        }
+      } finally {
+        if (!cancelled) setHistoryLoading(false);
       }
     }
 
@@ -65,10 +149,10 @@ export function PeoplePanel({
     return () => {
       cancelled = true;
     };
-  }, [workspaceId, activeAgent?.id, activeAgent?.slug]);
+  }, [workspaceId, agent.id, agent.slug]);
 
   async function sendMessage() {
-    if (!activeAgent || !message.trim() || loading) return;
+    if (!message.trim() || loading) return;
 
     const nextMessage = message.trim();
     setMessage("");
@@ -76,8 +160,8 @@ export function PeoplePanel({
     setError(null);
 
     try {
-      const isAlex = activeAgent.slug === "alex";
-      const isSarah = activeAgent.slug === "sarah";
+      const isAlex = agent.slug === "alex";
+      const isSarah = agent.slug === "sarah";
       const endpoint = isAlex
         ? `/api/workspaces/${workspaceId}/alex`
         : isSarah
@@ -90,7 +174,7 @@ export function PeoplePanel({
         body: JSON.stringify(
           isAlex || isSarah
             ? { message: nextMessage }
-            : { agentId: activeAgent.id, message: nextMessage },
+            : { agentId: agent.id, message: nextMessage },
         ),
       });
 
@@ -123,69 +207,36 @@ export function PeoplePanel({
   }
 
   return (
-    <aside className="flex h-full min-h-0 flex-col overflow-hidden border-l bg-background">
-      <div className="shrink-0 border-b px-4 py-4">
-        <p className="text-sm font-medium">People</p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Message teammates on the Payments team
-        </p>
-      </div>
-
-      <div className="shrink-0 space-y-1 border-b p-2">
-        {agents.map((agent) => {
-          const selected = agent.id === activeAgent?.id;
-
-          return (
-            <button
-              key={agent.id}
-              type="button"
-              onClick={() => onSelectAgent(agent.id)}
-              className={cn(
-                "flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left transition-colors",
-                selected ? "bg-muted" : "hover:bg-muted/50",
-              )}
-            >
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#1D3045] text-xs font-semibold text-white">
-                {agent.display_name.slice(0, 1)}
-              </div>
-              <div className="min-w-0">
-                <p className="text-sm font-medium">{agent.display_name}</p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {agent.title}
-                </p>
-              </div>
-            </button>
-          );
-        })}
-      </div>
-
+    <>
       <div className="shrink-0 border-b px-4 py-3">
-        <p className="text-sm font-medium">
-          {activeAgent ? `Chat · ${activeAgent.display_name}` : "Chat"}
-        </p>
-        {activeAgent?.slug === "alex" && (
-          <p className="mt-1 text-xs text-muted-foreground">
-            Backend Engineer · helpful, concise, won&apos;t spoiler the answer
+        <p className="text-sm font-medium">{agent.display_name}</p>
+        {agent.slug === "alex" && (
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Backend Engineer · helpful, won&apos;t spoiler the answer
           </p>
         )}
-        {activeAgent?.slug === "sarah" && (
-          <p className="mt-1 text-xs text-muted-foreground">
-            Engineering Manager · asks for evidence, risks, and rollout thinking
+        {agent.slug === "sarah" && (
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Engineering Manager · evidence, risks, rollout
           </p>
         )}
       </div>
 
       <ScrollArea className="min-h-0 flex-1">
-        <div className="space-y-3 p-4">
-          {messages.length === 0 && (
+        <div className="space-y-3 p-4" aria-live="polite">
+          {historyLoading && (
+            <p className="text-sm text-muted-foreground">
+              Loading conversation…
+            </p>
+          )}
+
+          {!historyLoading && messages.length === 0 && !error && (
             <p className="text-sm leading-6 text-muted-foreground">
-              {activeAgent?.slug === "alex"
-                ? "Ask Alex about the codebase, logs, or where he'd look next. He won't hand you the solution."
-                : activeAgent?.slug === "sarah"
-                  ? "Update Sarah with your thinking. She'll push on evidence, trade-offs, and rollout — not the answer."
-                  : activeAgent
-                    ? `Start a conversation with ${activeAgent.display_name}.`
-                    : "No teammates available."}
+              {agent.slug === "alex"
+                ? "Ask Alex about the codebase, logs, or where he'd look next."
+                : agent.slug === "sarah"
+                  ? "Update Sarah with your thinking. She'll push on evidence and risks."
+                  : `Start a conversation with ${agent.display_name}.`}
             </p>
           )}
 
@@ -194,20 +245,18 @@ export function PeoplePanel({
               key={entry.id}
               className={
                 entry.sender === "agent"
-                  ? "rounded-xl border bg-muted/40 p-3 text-sm leading-6"
-                  : "ml-6 rounded-xl bg-[#1D3045] px-3 py-2 text-sm leading-6 text-white"
+                  ? "rounded-md border bg-muted/30 p-3 text-sm leading-6"
+                  : "ml-4 rounded-md bg-apt-ink px-3 py-2 text-sm leading-6 text-white"
               }
             >
               {entry.content}
             </div>
           ))}
 
-          {suggestedLooks.length > 0 && activeAgent?.slug === "alex" && (
-            <div className="rounded-xl border border-dashed px-3 py-2">
-              <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
-                Alex might look at
-              </p>
-              <ul className="mt-1 space-y-1">
+          {suggestedLooks.length > 0 && agent.slug === "alex" && (
+            <div className="border border-dashed px-3 py-2">
+              <p className="apt-eyebrow">Alex might look at</p>
+              <ul className="mt-1.5 space-y-1">
                 {suggestedLooks.map((look) => (
                   <li
                     key={look}
@@ -223,7 +272,11 @@ export function PeoplePanel({
       </ScrollArea>
 
       <div className="shrink-0 border-t p-3">
-        {error && <p className="mb-2 text-xs text-destructive">{error}</p>}
+        {error && (
+          <p role="alert" className="mb-2 text-xs text-destructive">
+            {error}
+          </p>
+        )}
         <form
           className="flex gap-2"
           onSubmit={(event) => {
@@ -231,24 +284,22 @@ export function PeoplePanel({
             void sendMessage();
           }}
         >
+          <label htmlFor={inputId} className="sr-only">
+            Message {agent.display_name}
+          </label>
           <Input
+            id={inputId}
             value={message}
             onChange={(event) => setMessage(event.target.value)}
-            placeholder={
-              activeAgent
-                ? `Message ${activeAgent.display_name}...`
-                : "Select a teammate"
-            }
-            disabled={loading || !activeAgent}
+            placeholder={`Message ${agent.display_name}…`}
+            disabled={loading || historyLoading}
+            aria-busy={loading}
           />
-          <Button
-            type="submit"
-            disabled={loading || !activeAgent || !message.trim()}
-          >
-            Send
+          <Button type="submit" disabled={loading || !message.trim()}>
+            {loading ? "…" : "Send"}
           </Button>
         </form>
       </div>
-    </aside>
+    </>
   );
 }

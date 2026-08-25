@@ -1,7 +1,10 @@
+import "server-only";
+
 import type { Scenario } from "@/types/scenario";
+import { briefing } from "./briefing";
 import { customerReports } from "./customer-reports";
 import { files } from "./files";
-import { briefing, knowledge } from "./briefing";
+import { knowledge } from "./knowledge";
 
 export const northstarScenario: Scenario = {
   id: "northstar-invoice-incident",
@@ -34,5 +37,7 @@ export function getScenarioFile(scenario: Scenario, fileId: string) {
 }
 
 export function getCustomerReport(scenario: Scenario, reportId: string) {
-  return scenario.customerReports.find((report) => report.id === reportId) ?? null;
+  return (
+    scenario.customerReports.find((report) => report.id === reportId) ?? null
+  );
 }

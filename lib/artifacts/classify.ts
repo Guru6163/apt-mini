@@ -1,5 +1,6 @@
 import type { WorkplaceArtifact } from "@/lib/scenarios/northstar/types";
-import type { ActivityEventType } from "@/types/database";
+import type { z } from "zod";
+import { clientActivityEventTypeSchema } from "@/lib/activity/client-types";
 
 export type InvestigationCategory =
   | "source"
@@ -15,6 +16,8 @@ export type ArtifactDisplayType =
   | "report"
   | "slack"
   | "incident";
+
+export type ClientViewEventType = z.infer<typeof clientActivityEventTypeSchema>;
 
 export function getInvestigationCategory(
   artifact: WorkplaceArtifact,
@@ -62,7 +65,7 @@ export function getArtifactDisplayType(
 
 export function eventTypeForArtifact(
   artifact: WorkplaceArtifact,
-): ActivityEventType {
+): ClientViewEventType {
   const category = getInvestigationCategory(artifact);
 
   if (category === "logs") return "log_viewed";

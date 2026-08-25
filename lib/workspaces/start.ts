@@ -163,7 +163,9 @@ export async function startNorthstarWorkspace(): Promise<{
     throw new Error(workspaceError?.message ?? "Failed to create workspace.");
   }
 
-  const { error: eventError } = await supabase.from("activity_events").insert({
+  // Privileged lifecycle event — service role (RLS blocks client inserts).
+  const admin = createServiceClient();
+  const { error: eventError } = await admin.from("activity_events").insert({
     workspace_id: workspace.id,
     user_id: user.id,
     event_type: "task_started",

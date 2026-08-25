@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createServiceClient } from "@/lib/supabase/admin";
-import { knowledge } from "@/lib/scenarios/northstar/briefing";
+import { knowledge } from "@/lib/scenarios/northstar/knowledge";
 import { customerReports } from "@/lib/scenarios/northstar/customer-reports";
 import { files } from "@/lib/scenarios/northstar/files";
 import type {
