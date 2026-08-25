@@ -8,9 +8,9 @@ export const northstarScenario: Scenario = {
   company: "Northstar",
   role: "Software Engineer",
   team: "Payments",
-  title: "Invoice status mismatch investigation",
+  title: "Invoice payment status investigation",
   incident:
-    "Several customers reported that invoices are sometimes marked as paid even though the payment provider rejected the transaction.",
+    "Several customers reported inconsistent invoice payment status after checkout — payments that succeeded with the provider later appear failed or unpaid in Northstar.",
   timeLimitMinutes: 45,
   briefing,
   files,

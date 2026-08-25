@@ -56,6 +56,24 @@ export async function ensureNorthstarCatalog() {
     { onConflict: "scenario_id,slug" },
   );
 
+  const desiredPaths = new Set<string>([
+    ...files.map((file) => file.path),
+    ...customerReports.map((report) => `support/reports/${report.id}.md`),
+  ]);
+
+  const { data: existing } = await admin
+    .from("artifacts")
+    .select("id, path")
+    .eq("scenario_id", scenarioId);
+
+  const staleIds = (existing ?? [])
+    .filter((row) => !desiredPaths.has(row.path))
+    .map((row) => row.id);
+
+  if (staleIds.length > 0) {
+    await admin.from("artifacts").delete().in("id", staleIds);
+  }
+
   const fileArtifacts = files.map((file, index) => ({
     scenario_id: scenarioId,
     kind: file.kind as ArtifactKind,

@@ -5,44 +5,52 @@ export const customerReports: CustomerReport[] = [
     id: "report-lumen",
     customer: "Lumen Analytics",
     plan: "Growth",
-    subject: "Invoice marked paid after card decline",
-    reportedAt: "2026-08-24T08:20:00Z",
+    subject: "Charged but invoice flipped back to unpaid",
+    reportedAt: "2026-08-24T14:25:00Z",
     severity: "high",
     invoiceId: "inv_8f2a",
     amount: "$4,800.00",
-    body: `Our AP team received a "payment received" email for invoice inv_8f2a, but our card was declined due to an expired corporate card. The billing portal still shows the invoice as Paid. We need this corrected before month-end close.`,
+    body: `We completed checkout for invoice inv_8f2a around 2:02pm UTC. Bank shows the charge, and we briefly saw "Paid" in the Northstar portal. About 15–20 minutes later the invoice shows Unpaid again and finance can't close the books.
+
+Stripe customer portal (our side) still lists the payment as successful. Please advise — we do not want to pay twice.`,
   },
   {
     id: "report-orbit",
     customer: "Orbit Freight",
     plan: "Enterprise",
-    subject: "Incorrect paid status blocking re-payment",
-    reportedAt: "2026-08-24T09:10:00Z",
+    subject: "Success email then unpaid invoice",
+    reportedAt: "2026-08-24T14:35:00Z",
     severity: "high",
     invoiceId: "inv_3bb1",
     amount: "$12,250.00",
-    body: `We attempted payment twice. Stripe shows insufficient funds, yet Northstar marks invoice inv_3bb1 as paid. Our finance team cannot re-issue payment because the portal thinks we're settled.`,
-  },
-  {
-    id: "report-helix",
-    customer: "Helix Biotech",
-    plan: "Growth",
-    subject: "Possible duplicate payment confusion",
-    reportedAt: "2026-08-24T11:25:00Z",
-    severity: "medium",
-    invoiceId: "inv_771x",
-    amount: "$2,100.00",
-    body: `Support told us the invoice was paid, but our bank never authorized the charge. Can you confirm whether payment actually settled? We want to avoid double payment.`,
+    body: `Receipt email said payment succeeded for inv_3bb1. Card statement has the charge. Northstar now shows the invoice as Open/Unpaid and is nudging us to pay again.
+
+This happened once before last month but we couldn't reproduce. Happy to jump on a call.`,
   },
   {
     id: "report-nimbus",
     customer: "Nimbus Legal",
     plan: "Starter",
-    subject: "Question about pending payment email",
-    reportedAt: "2026-08-24T10:50:00Z",
+    subject: "Payment confirmed — all good?",
+    reportedAt: "2026-08-24T14:50:00Z",
     severity: "low",
     invoiceId: "inv_c901",
     amount: "$890.00",
-    body: `We got both a pending and paid email within the same minute for inv_c901. Payment did go through on our side — likely just noisy notifications. Mentioning in case it's related to other reports.`,
+    body: `Just confirming inv_c901. We got the paid email and the portal still shows Paid. No issue on our side — filing only because Support asked customers who paid today to confirm status.
+
+(Including in case you're correlating afternoon payments.)`,
+  },
+  {
+    id: "report-helix",
+    customer: "Helix Biotech",
+    plan: "Growth",
+    subject: "Card declined — invoice still open (expected?)",
+    reportedAt: "2026-08-24T15:20:00Z",
+    severity: "medium",
+    invoiceId: "inv_771x",
+    amount: "$2,100.00",
+    body: `Our AP card was declined (expired card). Invoice inv_771x correctly still shows unpaid. We'll update the card and retry tomorrow.
+
+Flagging only because we saw the other status threads in the status page comments.`,
   },
 ];
