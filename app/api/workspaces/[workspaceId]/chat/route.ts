@@ -7,9 +7,8 @@ import {
   logActivityEvent,
 } from "@/lib/activity/log";
 import { generateAlexReply } from "@/lib/chat/alex";
-import { generateCoworkerReply } from "@/lib/chat/generate";
+import { generateSarahReply } from "@/lib/chat/sarah";
 import { createServiceClient } from "@/lib/supabase/admin";
-import { NORTHSTAR_SCENARIO_SLUG } from "@/lib/workspaces/start";
 
 const chatSchema = z.object({
   agentId: z.string().uuid(),
@@ -91,15 +90,16 @@ export async function POST(
         activityEvents: events,
       });
       reply = alexReply.reply;
-    } else {
-      reply = await generateCoworkerReply({
-        persona: "sarah",
-        scenarioId: NORTHSTAR_SCENARIO_SLUG,
+    } else if (agent.slug === "sarah") {
+      const sarahReply = await generateSarahReply({
+        scenarioId: workspace.scenario_id,
         message: parsed.message,
         history: chatHistory.slice(-8),
         activityEvents: events,
-        systemPromptOverride: agent.system_prompt,
       });
+      reply = sarahReply.reply;
+    } else {
+      throw new Error("Unknown agent.");
     }
 
     const { data: agentMessage, error: agentMessageError } = await supabase

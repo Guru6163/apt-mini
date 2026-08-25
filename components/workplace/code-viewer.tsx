@@ -42,8 +42,13 @@ export function CodeViewer({ artifact, className }: CodeViewerProps) {
   }
 
   return (
-    <div className={cn("flex h-full min-h-0 flex-col bg-[#0f1419]", className)}>
-      <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-2.5 text-zinc-200">
+    <div
+      className={cn(
+        "flex h-full min-h-0 flex-col overflow-hidden bg-[#0f1419]",
+        className,
+      )}
+    >
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-4 py-2.5 text-zinc-200">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <FileCode2 className="size-3.5 shrink-0 text-zinc-400" />
@@ -97,7 +102,7 @@ export function CodeViewer({ artifact, className }: CodeViewerProps) {
                   key={`${artifact.id}-${index}`}
                   className="hover:bg-white/[0.03]"
                 >
-                  <td className="select-none border-r border-white/5 bg-[#0c1015] px-3 py-0 text-right text-zinc-600 align-top">
+                  <td className="sticky left-0 select-none border-r border-white/5 bg-[#0c1015] px-3 py-0 text-right text-zinc-600 align-top">
                     <span
                       className="inline-block"
                       style={{ minWidth: `${lineNumberWidth}ch` }}
@@ -115,7 +120,7 @@ export function CodeViewer({ artifact, className }: CodeViewerProps) {
         </div>
       </ScrollArea>
 
-      <div className="flex items-center justify-between border-t border-white/10 px-4 py-2 text-[11px] text-zinc-500">
+      <div className="flex shrink-0 items-center justify-between border-t border-white/10 px-4 py-2 text-[11px] text-zinc-500">
         <span>{lines.length} lines</span>
         <span>Inspection only · no execution</span>
       </div>

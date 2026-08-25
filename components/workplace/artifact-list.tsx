@@ -21,14 +21,14 @@ export function ArtifactList({
 }: ArtifactListProps) {
   if (artifacts.length === 0) {
     return (
-      <div className="flex h-full items-center justify-center p-8 text-sm text-muted-foreground">
+      <div className="flex min-h-0 flex-1 items-center justify-center p-8 text-sm text-muted-foreground">
         {emptyLabel}
       </div>
     );
   }
 
   return (
-    <ScrollArea className="h-full">
+    <ScrollArea className="min-h-0 flex-1">
       <div className="space-y-0.5 p-2">
         {artifacts.map((artifact) => {
           const displayType = getArtifactDisplayType(artifact);

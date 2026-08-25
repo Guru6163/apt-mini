@@ -146,9 +146,9 @@ export function WorkspaceClient({
         : null;
 
     return (
-      <div className="grid min-h-0 flex-1 md:grid-cols-[280px_minmax(0,1fr)]">
-        <div className="min-h-0 border-r bg-[#f7f8fa]">
-          <div className="border-b px-4 py-3">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(200px,280px)_minmax(0,1fr)] overflow-hidden">
+        <div className="flex min-h-0 flex-col overflow-hidden border-r bg-[#f7f8fa]">
+          <div className="shrink-0 border-b px-4 py-3">
             <p className="text-sm font-medium">{copy.title}</p>
             <p className="text-xs text-muted-foreground">
               {list.length} item{list.length === 1 ? "" : "s"}
@@ -161,17 +161,19 @@ export function WorkspaceClient({
             onSelect={openArtifact}
           />
         </div>
-        <ArtifactViewer
-          artifact={visibleArtifact}
-          placeholder={copy.placeholder}
-        />
+        <div className="min-h-0 overflow-hidden">
+          <ArtifactViewer
+            artifact={visibleArtifact}
+            placeholder={copy.placeholder}
+          />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen flex-col bg-background">
-      <header className="flex items-center justify-between border-b px-5 py-3">
+    <div className="flex h-dvh flex-col overflow-hidden bg-background">
+      <header className="flex shrink-0 items-center justify-between border-b px-5 py-3">
         <div>
           <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
             {scenario.company} · {scenario.team} · {scenario.role}
@@ -191,12 +193,14 @@ export function WorkspaceClient({
         </div>
       </header>
 
-      <div className="grid min-h-0 flex-1 lg:grid-cols-[220px_minmax(0,1fr)_320px]">
-        <WorkplaceNav active={section} onChange={handleSectionChange} />
+      <div className="grid min-h-0 flex-1 grid-cols-[min(180px,28vw)_minmax(0,1fr)_min(300px,32vw)] overflow-hidden lg:grid-cols-[220px_minmax(0,1fr)_320px]">
+        <div className="min-h-0 overflow-hidden">
+          <WorkplaceNav active={section} onChange={handleSectionChange} />
+        </div>
 
-        <section className="flex min-h-0 flex-col border-r">
+        <section className="flex min-h-0 flex-col overflow-hidden border-r">
           {section === "task" && (
-            <ScrollArea className="h-full">
+            <ScrollArea className="min-h-0 flex-1">
               <div className="space-y-6 p-6">
                 <div>
                   <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
@@ -257,7 +261,7 @@ export function WorkspaceClient({
           {section === "incidents" && renderBrowseSection("incidents")}
 
           {section === "team" && (
-            <ScrollArea className="h-full">
+            <ScrollArea className="min-h-0 flex-1">
               <div className="space-y-4 p-6">
                 <div>
                   <h2 className="text-lg font-semibold">Team</h2>
@@ -297,13 +301,15 @@ export function WorkspaceClient({
           )}
         </section>
 
-        <PeoplePanel
-          workspaceId={workspaceId}
-          agents={agents}
-          activeAgentId={activeAgentId}
-          onSelectAgent={setActiveAgentId}
-          onActivity={bumpActivity}
-        />
+        <div className="min-h-0 overflow-hidden">
+          <PeoplePanel
+            workspaceId={workspaceId}
+            agents={agents}
+            activeAgentId={activeAgentId}
+            onSelectAgent={setActiveAgentId}
+            onActivity={bumpActivity}
+          />
+        </div>
       </div>
     </div>
   );

@@ -29,7 +29,7 @@ export function ArtifactViewer({
 }: ArtifactViewerProps) {
   if (!artifact) {
     return (
-      <div className="flex h-full items-center justify-center bg-[#fafafa] p-8 text-center">
+      <div className="flex h-full min-h-0 items-center justify-center overflow-hidden bg-[#fafafa] p-8 text-center">
         <div className="max-w-sm space-y-2">
           <p className="text-sm font-medium text-foreground">Nothing open</p>
           <p className="text-sm leading-6 text-muted-foreground">{placeholder}</p>
@@ -42,7 +42,7 @@ export function ArtifactViewer({
 
   if (displayType === "report") {
     return (
-      <ScrollArea className="h-full bg-background">
+      <ScrollArea className="h-full min-h-0 bg-background">
         <div className="space-y-6 p-6">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
@@ -100,8 +100,8 @@ export function ArtifactViewer({
 
   if (displayType === "slack" || displayType === "incident" || displayType === "doc") {
     return (
-      <div className="flex h-full min-h-0 flex-col">
-        <div className="border-b bg-background px-5 py-3">
+      <div className="flex h-full min-h-0 flex-col overflow-hidden">
+        <div className="shrink-0 border-b bg-background px-5 py-3">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="outline">{displayType}</Badge>
             <span className="font-mono text-xs text-muted-foreground">

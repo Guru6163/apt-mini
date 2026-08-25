@@ -46,15 +46,15 @@ type WorkplaceNavProps = {
 
 export function WorkplaceNav({ active, onChange }: WorkplaceNavProps) {
   return (
-    <nav className="flex h-full flex-col border-r bg-[#f7f8fa]">
-      <div className="border-b px-4 py-4">
+    <nav className="flex h-full min-h-0 flex-col overflow-hidden border-r bg-[#f7f8fa]">
+      <div className="shrink-0 border-b px-4 py-4">
         <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
           Northstar
         </p>
         <p className="mt-1 text-sm font-medium">Internal Tools</p>
       </div>
 
-      <div className="flex flex-1 flex-col gap-1 overflow-y-auto p-2">
+      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-2">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = active === item.id;
@@ -78,7 +78,7 @@ export function WorkplaceNav({ active, onChange }: WorkplaceNavProps) {
         })}
       </div>
 
-      <div className="border-t px-4 py-3 text-xs text-muted-foreground">
+      <div className="shrink-0 border-t px-4 py-3 text-xs text-muted-foreground">
         <div className="flex items-center gap-2">
           <FileText className="size-3.5" />
           Payments · Workspace

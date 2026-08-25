@@ -72,15 +72,15 @@ export function ActivityPanel({
   }, [workspaceId, refreshKey]);
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="border-b px-6 py-4">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden">
+      <div className="shrink-0 border-b px-6 py-4">
         <h2 className="text-lg font-semibold">Activity</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Live work trace with timestamps and artifact metadata
         </p>
       </div>
 
-      <ScrollArea className="flex-1">
+      <ScrollArea className="min-h-0 flex-1">
         <div className="space-y-3 p-6">
           {error && <p className="text-sm text-destructive">{error}</p>}
 
