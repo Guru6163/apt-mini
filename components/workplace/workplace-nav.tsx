@@ -1,0 +1,83 @@
+"use client";
+
+import {
+  Activity,
+  FileText,
+  FolderOpen,
+  ScrollText,
+  Ticket,
+  Users,
+  ClipboardList,
+} from "lucide-react";
+
+import { cn } from "@/lib/utils";
+
+export type WorkplaceSection =
+  | "task"
+  | "files"
+  | "logs"
+  | "reports"
+  | "team"
+  | "activity";
+
+const NAV_ITEMS: {
+  id: WorkplaceSection;
+  label: string;
+  icon: typeof FolderOpen;
+}[] = [
+  { id: "task", label: "Task", icon: ClipboardList },
+  { id: "files", label: "Files", icon: FolderOpen },
+  { id: "logs", label: "Logs", icon: ScrollText },
+  { id: "reports", label: "Customer Reports", icon: Ticket },
+  { id: "team", label: "Team", icon: Users },
+  { id: "activity", label: "Activity", icon: Activity },
+];
+
+type WorkplaceNavProps = {
+  active: WorkplaceSection;
+  onChange: (section: WorkplaceSection) => void;
+};
+
+export function WorkplaceNav({ active, onChange }: WorkplaceNavProps) {
+  return (
+    <nav className="flex h-full flex-col border-r bg-[#f7f8fa]">
+      <div className="border-b px-4 py-4">
+        <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+          Northstar
+        </p>
+        <p className="mt-1 text-sm font-medium">Internal Tools</p>
+      </div>
+
+      <div className="flex flex-1 flex-col gap-1 p-2">
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const isActive = active === item.id;
+
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onChange(item.id)}
+              className={cn(
+                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors",
+                isActive
+                  ? "bg-white font-medium text-foreground shadow-sm ring-1 ring-black/5"
+                  : "text-muted-foreground hover:bg-white/70 hover:text-foreground",
+              )}
+            >
+              <Icon className="size-4 shrink-0" />
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="border-t px-4 py-3 text-xs text-muted-foreground">
+        <div className="flex items-center gap-2">
+          <FileText className="size-3.5" />
+          Payments · Workspace
+        </div>
+      </div>
+    </nav>
+  );
+}

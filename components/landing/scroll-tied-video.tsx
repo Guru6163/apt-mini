@@ -306,6 +306,14 @@ export function ScrollTiedVideo() {
           >
             <div className="max-w-4xl">
               <Stagger visible={s1 > 0.3} delayMs={0}>
+                <p
+                  className="mb-4 text-xs font-medium tracking-[0.3em] uppercase"
+                  style={{ color: "#1D304590" }}
+                >
+                  APT
+                </p>
+              </Stagger>
+              <Stagger visible={s1 > 0.3} delayMs={80}>
                 <h1
                   className="font-light uppercase"
                   style={{
@@ -314,10 +322,10 @@ export function ScrollTiedVideo() {
                     lineHeight: 1.2,
                   }}
                 >
-                  Work is the application
+                  Work is the application.
                 </h1>
               </Stagger>
-              <Stagger visible={s1 > 0.3} delayMs={150}>
+              <Stagger visible={s1 > 0.3} delayMs={180}>
                 <p
                   className="mt-6 text-sm tracking-[0.3em] uppercase"
                   style={{ color: "#1D304590" }}
@@ -325,18 +333,35 @@ export function ScrollTiedVideo() {
                   Capability revealed through doing
                 </p>
               </Stagger>
+              <Stagger visible={s1 > 0.3} delayMs={260}>
+                <p
+                  className="mt-4 max-w-md text-base leading-relaxed sm:text-lg"
+                  style={{ color: DARK }}
+                >
+                  Don&apos;t tell us what you can do.
+                  <br />
+                  Show us.
+                </p>
+              </Stagger>
             </div>
 
             <Stagger
               visible={s1 > 0.3}
               delayMs={300}
-              className="absolute right-6 bottom-12 sm:right-8 md:right-12"
+              className="absolute right-6 bottom-12 flex items-center gap-4 sm:right-8 md:right-12"
             >
               <Link
-                href="/start"
+                href="/login"
+                className="text-xs font-medium tracking-[0.2em] uppercase hover:opacity-70"
+                style={{ color: DARK }}
+              >
+                Enter the workplace
+              </Link>
+              <Link
+                href="/login"
                 className="flex size-12 items-center justify-center rounded-full hover:opacity-70"
                 style={{ border: `1px solid ${DARK}80` }}
-                aria-label="Start simulation"
+                aria-label="Enter the workplace"
               >
                 <ArrowRight size={18} style={{ color: DARK }} />
               </Link>
@@ -445,13 +470,13 @@ export function ScrollTiedVideo() {
               <Stagger visible={s3 > 0.3} delayMs={300}>
                 <div className="flex items-center gap-4">
                   <Link
-                    href="/start"
+                    href="/login"
                     className="text-sm tracking-[0.3em] text-white/80 uppercase hover:text-white"
                   >
                     Start Northstar
                   </Link>
                   <Link
-                    href="/start"
+                    href="/login"
                     className="flex size-10 items-center justify-center rounded-full bg-white transition-transform duration-300 hover:scale-110"
                     aria-label="Start Northstar"
                   >

@@ -23,8 +23,10 @@ export type Scenario = {
   id: string;
   company: string;
   role: string;
+  team: string;
   title: string;
   incident: string;
+  timeLimitMinutes: number;
   briefing: {
     headline: string;
     paragraphs: string[];

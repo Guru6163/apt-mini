@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { generateEvaluationReport } from "@/lib/evaluation/generate";
-import { createServiceClient } from "@/lib/supabase/server";
+import { createServiceClient } from "@/lib/supabase/admin";
 import { getSession, updateSessionStatus } from "@/lib/sessions/create";
 
 const submissionSchema = z.object({

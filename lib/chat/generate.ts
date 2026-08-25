@@ -1,7 +1,7 @@
 import { createOpenAIClient, getOpenAIModel } from "@/lib/openai/client";
+import { describeActivityEvent } from "@/lib/activity/describe";
+import type { ActivityEventRow } from "@/lib/activity/describe";
 import { getScenario } from "@/lib/scenarios/northstar";
-import { summarizeWorkTrace } from "@/lib/trace/summarize";
-import type { WorkEvent } from "@/types/work-event";
 
 type ChatMessage = {
   role: "user" | "assistant";
@@ -22,12 +22,25 @@ function getPersonaPrompt(persona: ChatPersona, scenarioId: string) {
     : scenario.knowledge.sarahPersona;
 }
 
-function getFallbackReply(persona: ChatPersona, message: string) {
+function getFallbackReply(persona: ChatPersona) {
   if (persona === "alex") {
-    return `Good question. I'd start with payment-webhook.log and the v2.14 deploy notes — that's where we'd see the optimistic paid status behavior. Happy to talk through the billing-webhooks service once you've looked at those. (Offline mode: OpenAI key not configured.)`;
+    return `Good question. I'd start with payment-webhook.log and the v2.14 deploy notes — that's where we'd see the optimistic paid status behavior. Happy to talk through the billing-webhooks service once you've looked at those.`;
   }
 
-  return `Before we talk fix, walk me through what you've verified so far and which customer reports match the logs. I want evidence, not guesses. (Offline mode: OpenAI key not configured.)`;
+  return `Before we talk fix, walk me through what you've verified so far and which customer reports match the logs. I want evidence, not guesses.`;
+}
+
+function summarizeActivity(events: ActivityEventRow[]) {
+  if (events.length === 0) {
+    return "No activity recorded yet.";
+  }
+
+  return events
+    .map((event) => {
+      const timestamp = new Date(event.created_at).toISOString();
+      return `[${timestamp}] ${describeActivityEvent(event)}`;
+    })
+    .join("\n");
 }
 
 export async function generateCoworkerReply(options: {
@@ -35,7 +48,8 @@ export async function generateCoworkerReply(options: {
   scenarioId: string;
   message: string;
   history: ChatMessage[];
-  workEvents: WorkEvent[];
+  activityEvents: ActivityEventRow[];
+  systemPromptOverride?: string;
 }) {
   const openai = createOpenAIClient();
   const scenario = getScenario(options.scenarioId);
@@ -45,17 +59,21 @@ export async function generateCoworkerReply(options: {
   }
 
   if (!openai) {
-    return getFallbackReply(options.persona, options.message);
+    return getFallbackReply(options.persona);
   }
 
-  const systemPrompt = `${getPersonaPrompt(options.persona, options.scenarioId)}
+  const personaPrompt =
+    options.systemPromptOverride ??
+    getPersonaPrompt(options.persona, options.scenarioId);
+
+  const systemPrompt = `${personaPrompt}
 
 Scenario context:
 Company: ${scenario.company}
 Incident: ${scenario.incident}
 
 Work trace so far:
-${summarizeWorkTrace(options.workEvents)}
+${summarizeActivity(options.activityEvents)}
 
 Respond as ${options.persona === "alex" ? "Alex" : "Sarah"}. Stay in character.`;
 

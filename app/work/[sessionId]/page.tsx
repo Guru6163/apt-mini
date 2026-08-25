@@ -1,24 +1,36 @@
 import { notFound } from "next/navigation";
 
 import { WorkspaceClient } from "@/components/workplace/workspace-client";
-import { getSession } from "@/lib/sessions/create";
+import { loadWorkplaceCatalog } from "@/lib/scenarios/northstar/catalog";
 import { getScenario } from "@/lib/scenarios/northstar";
+import { getWorkspace } from "@/lib/workspaces/start";
 
 export default async function WorkspacePage({
   params,
 }: PageProps<"/work/[sessionId]">) {
-  const { sessionId } = await params;
-  const session = await getSession(sessionId);
+  const { sessionId: workspaceId } = await params;
+  const workspace = await getWorkspace(workspaceId);
 
-  if (!session) {
+  if (!workspace) {
     notFound();
   }
 
-  const scenario = getScenario(session.scenario_id);
+  const scenario = getScenario(workspace.scenario_slug);
 
   if (!scenario) {
     notFound();
   }
 
-  return <WorkspaceClient sessionId={sessionId} scenario={scenario} />;
+  const { agents, artifacts } = await loadWorkplaceCatalog(
+    workspace.scenario_id,
+  );
+
+  return (
+    <WorkspaceClient
+      workspaceId={workspace.id}
+      scenario={scenario}
+      agents={agents}
+      artifacts={artifacts}
+    />
+  );
 }

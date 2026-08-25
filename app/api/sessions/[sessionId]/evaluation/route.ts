@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { createServiceClient } from "@/lib/supabase/server";
+import { createServiceClient } from "@/lib/supabase/admin";
 import { getSession } from "@/lib/sessions/create";
 
 export async function GET(

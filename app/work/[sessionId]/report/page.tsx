@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 
 import { CapabilityReport } from "@/components/report/capability-report";
-import { createServiceClient } from "@/lib/supabase/server";
+import { createServiceClient } from "@/lib/supabase/admin";
 import { getSession } from "@/lib/sessions/create";
 import { evaluationReportSchema } from "@/types/evaluation";
 

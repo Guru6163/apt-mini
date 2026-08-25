@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { createServiceClient } from "@/lib/supabase/server";
+import { createServiceClient } from "@/lib/supabase/admin";
 import { getSession } from "@/lib/sessions/create";
 import { isWorkEventType } from "@/lib/trace/emit";
 

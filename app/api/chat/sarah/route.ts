@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { generateCoworkerReply } from "@/lib/chat/generate";
-import { createServiceClient } from "@/lib/supabase/server";
+import { createServiceClient } from "@/lib/supabase/admin";
 import { getSession } from "@/lib/sessions/create";
 
 const chatSchema = z.object({
@@ -55,7 +55,7 @@ export async function POST(request: Request) {
       scenarioId: session.scenario_id,
       message: parsed.message,
       history: parsed.history,
-      workEvents: events ?? [],
+      activityEvents: [],
     });
 
     await supabase.from("work_events").insert({

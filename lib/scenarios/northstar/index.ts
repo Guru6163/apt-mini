@@ -7,17 +7,22 @@ export const northstarScenario: Scenario = {
   id: "northstar-invoice-incident",
   company: "Northstar",
   role: "Software Engineer",
+  team: "Payments",
   title: "Invoice status mismatch investigation",
   incident:
     "Several customers reported that invoices are sometimes marked as paid even though the payment provider rejected the transaction.",
+  timeLimitMinutes: 45,
   briefing,
   files,
   customerReports,
   knowledge,
 };
 
-export function getScenario(scenarioId: string): Scenario | null {
-  if (scenarioId === northstarScenario.id) {
+export function getScenario(scenarioIdOrSlug: string): Scenario | null {
+  if (
+    scenarioIdOrSlug === northstarScenario.id ||
+    scenarioIdOrSlug === "northstar-invoice-incident"
+  ) {
     return northstarScenario;
   }
 

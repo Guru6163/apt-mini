@@ -24,8 +24,8 @@ export function Hero() {
               capability.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Button nativeButton={false} render={<Link href="/start" />}>
-                Start Northstar simulation
+              <Button nativeButton={false} render={<Link href="/login" />}>
+                Enter workplace
                 <ArrowRight data-icon="inline-end" />
               </Button>
               <Button
